@@ -189,7 +189,8 @@
   .canvas-stage {
     flex: 1;
     position: relative;
-    min-height: 610px;
+    min-width: 1280px;
+    min-height: 620px;
     background:
       radial-gradient(ellipse 90% 60% at 50% 35%, rgba(65,70,78,0.22) 0%, rgba(10,12,15,0.88) 65%, #040507 100%),
       radial-gradient(ellipse 40% 55% at 15% 48%, rgba(120,125,135,0.18) 0%, transparent 70%),
@@ -207,10 +208,10 @@
   }
   .tree-surface {
     position: relative;
-    width: 100%;
-    max-width: 1280px;
+    width: 1280px;
     height: 620px;
     margin: 0 auto;
+    flex-shrink: 0;
     z-index: 2;
   }
   .connector-svg {
@@ -690,6 +691,83 @@
   }
   .talent-only.hidden { display: none !important; }
 
+  /* Proposal Tab Styling */
+  .prop-hero {
+    background: linear-gradient(180deg, rgba(28,24,16,0.9) 0%, rgba(13,14,18,0.96) 100%);
+    border: 1px solid #4f4124;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .prop-hero p {
+    margin: 0 0 10px; font-size: 13px; color: #e2dfd6; line-height: 1.5;
+  }
+  .prop-goals {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;
+  }
+  .prop-goal {
+    background: rgba(8,10,14,0.85);
+    border: 1px solid #2b2e35;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px; color: #ccc9c0; line-height: 1.45;
+  }
+  .prop-goal strong { color: var(--gold-bright); }
+  .prop-cols {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;
+  }
+  .prop-box {
+    background: linear-gradient(180deg, rgba(18,20,25,0.94) 0%, rgba(10,12,15,0.96) 100%);
+    border: 1px solid #2c2f36;
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .prop-box h3 {
+    margin: 0 0 10px; font-size: 14px; color: var(--gold-bright);
+    letter-spacing: 0.04em; text-transform: uppercase;
+    padding-bottom: 6px; border-bottom: 1px solid #2b2416;
+  }
+  .prop-list {
+    margin: 0; padding-left: 18px; font-size: 12px; color: #d6d3ca; line-height: 1.58;
+  }
+  .prop-list li { margin-bottom: 5px; }
+  .prop-list strong { color: #f6f4ee; }
+  .dl-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 16px 20px;
+    background: linear-gradient(180deg, rgba(28,23,14,0.92) 0%, rgba(14,12,8,0.98) 100%);
+    border: 1px solid #6b572c;
+    border-radius: 6px;
+  }
+  .dl-text {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12px; color: #bfbcae;
+  }
+  .dl-text strong { color: var(--gold-bright); display: block; font-size: 13px; margin-bottom: 2px; }
+  .dl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  a.dl-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    text-decoration: none;
+    height: 34px; padding: 0 22px;
+    background: linear-gradient(180deg, #2b2416 0%, #15110a 100%);
+    border: 1px solid var(--gold);
+    clip-path: polygon(9px 0%, calc(100% - 9px) 0%, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0% 50%);
+    color: var(--gold-bright);
+    font-family: var(--font-heading);
+    font-size: 12px; font-weight: 700;
+    transition: filter 0.14s;
+  }
+  a.dl-btn:hover { filter: brightness(1.22); }
+  a.dl-btn.mod-btn {
+    background: linear-gradient(180deg, #1b2f16 0%, #0e1a0b 100%);
+    border-color: var(--lime-soft);
+    color: #9ff762;
+  }
+
   /* Responsive scroll wrapper for narrow screens */
   .stage-scroll {
     overflow-x: auto;
@@ -698,11 +776,19 @@
     display: flex;
     flex-direction: column;
   }
+  .stage-scroll {
+    -webkit-overflow-scrolling: touch;
+  }
   @media (max-width: 1020px) {
-    .tree-surface { min-width: 1040px; }
-    .header { grid-template-columns: 1fr; gap: 10px; text-align: center; }
+    .header { grid-template-columns: 1fr; gap: 10px; padding: 12px 14px; text-align: center; }
     .class-info, .points-wrap { justify-content: center; }
-    .nav-tabs { justify-content: center; }
+    .nav-tabs { justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .nav-tab { min-width: 96px; padding: 0 12px; font-size: 11px; }
+    .tab-panel { padding: 14px 12px 24px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .bottom-bar { padding: 10px 14px 14px; }
+    .loadout-input { width: 150px; }
+    .action-group { padding-top: 2px; }
   }
 </style>
 </head>
@@ -730,6 +816,7 @@
       <button type="button" class="nav-tab active" data-tab="talents">TALENTS</button>
       <button type="button" class="nav-tab" data-tab="abilities">ABILITIES</button>
       <button type="button" class="nav-tab" data-tab="legendaries">LEGENDARIES</button>
+      <button type="button" class="nav-tab" data-tab="proposal">PROPOSAL</button>
     </div>
 
     <div class="points-wrap talent-only">
@@ -789,6 +876,85 @@
   <!-- Legendaries Tab Panel -->
   <div class="tab-panel" id="legendariesPanel">
     <div class="panel-inner" id="legendariesContent"></div>
+  </div>
+
+  <!-- Proposal Tab Panel -->
+  <div class="tab-panel" id="proposalPanel">
+    <div class="panel-inner">
+      <div class="sec-head">
+        <h2>Shaman Rework Proposal</h2>
+        <span>Overview, implementation notes &amp; downloads for the dev team</span>
+      </div>
+
+      <div class="prop-hero">
+        <p>A proposal to rework Shaman for the main game so all three specs have a clear, cohesive identity and stronger synergies between abilities, talents, and legendaries:</p>
+        <div class="prop-goals">
+          <div class="prop-goal"><strong>Elemental</strong> becomes a Shock + Lightning Shield caster built around Chain Lightning, Flame Shock uptime, and Fulmination stack dumps, but can easily support Lava Burst or other casts too.</div>
+          <div class="prop-goal"><strong>Enhancement</strong> becomes a fast melee-proc &amp; permanent Spirit Wolf brawler with Windfury Weapon, Flametongue Flame Shock spreading, Flurry across all three melee buttons, and Frostbrand CC.</div>
+          <div class="prop-goal"><strong>Restoration</strong> becomes a haste, HoT, and totem spec anchored by Earth Shield, Earthbind Totem, Healing Stream Totem, Earthliving Weapon, and true CDR + Echo scaling on pets and totems. This allows flexibility to play as a support totem build, totem healer, or full damage totem build.</div>
+        </div>
+        <div class="prop-goals" style="margin-top:10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+          <div class="prop-goal"><strong>Cross-Spec Flexibility:</strong> All three specs are designed to flex into each other — for example, running a melee pet build with the <strong>Restoration</strong> capstone so wolves scale with CDR, or dipping into the bottom of <strong>Enhancement</strong> as a <strong>Chain Lightning</strong> hybrid for wolves duplicating Chain Lightning instead of Lightning Shield.</div>
+          <div class="prop-goal"><strong>Meaningful Top-of-Tree Choices:</strong> All specs have appealing talents near the top for every build, creating a real choice about where to spend your remaining points after finishing your main tree.</div>
+        </div>
+      </div>
+
+      <div class="prop-cols">
+        <div class="prop-box">
+          <h3>Already Supported / Close to Existing</h3>
+          <ul class="prop-list">
+            <li><strong>Earth Shield</strong> — cloned from Priest's Power Word: Shield.</li>
+            <li><strong>Earth Shield legendary burst</strong> — burst for remaining absorb when recast or expiring (can be pulled from Power Word: Shield's legendary).</li>
+            <li><strong>Earthbind Totem</strong> — slow-pulsing totem.</li>
+            <li><strong>Chain Lightning</strong> — 3.0s CD, no bounce falloff.</li>
+            <li><strong>Earth Shock</strong> — weaken debuff matching Druid's Insect Swarm.</li>
+            <li><strong>Shamanistic Rage</strong> — combined damage reduction % + damage dealt % self-buff.</li>
+            <li><strong>Feral Spirit legendary Howl debuff</strong> — +% damage taken per wolf (can be pulled from Azeroth Survivors' Kill Command neck template).</li>
+            <li><strong>Lava Burst / Lava Lash vs. Flame Shock</strong> — bonus crit damage / damage against Flame Shock targets (default Lava Burst neck already checks Flame Shock).</li>
+            <li><strong>Elemental Reach</strong> — global melee range (already on the <em>Long Blade</em> glyph) and spell/totem range (already on existing talents).</li>
+            <li><strong>Call of Flame removal</strong> — zero cross-pack references.</li>
+            <li><strong>Direct stat/rank talents:</strong> Elemental Warding, Call of Thunder, Elemental Mastery, Earthen Bulwark, Elemental Favor, Elemental Fury, Windfury Weapon, Flurry, Reverberation, Nature's Guidance, Totemic Mastery, Ancestral Healing.</li>
+          </ul>
+        </div>
+
+        <div class="prop-box">
+          <h3>Needs Implementation</h3>
+          <ul class="prop-list">
+            <li><strong>Lightning Shield</strong> — keeps its damage-when-hit (thorns) behavior; gains a stacking buff on damage dealt (CDR-scaled ICD) that boosts thorns damage per stack, resets to 1 when hit, and +1 stack on recast.</li>
+            <li><strong>Fulmination</strong> — Lightning Shield no longer resets when hit; at max stacks, adds full Lightning Shield damage (including stack bonuses) to every target hit by your next Lightning Bolt or Earth Shock, then resets stacks to 1.</li>
+            <li><strong>Healing Stream Totem</strong> — ally-healing pulse on a totem.</li>
+            <li><strong>Totem cap</strong> — max 5 active totems for Earthbind and Healing Stream Totem.</li>
+            <li><strong>Feral Spirit permanent recast behavior</strong> — permanent wolves up to cap (5, no duration scaling) and recast enrage (+100% increased damage for 5s).</li>
+            <li><strong>Searing Totem / Lava Burst set bonus</strong> — scale inherited Lava Burst targets with the ability's target count.</li>
+            <li><strong>Healing Stream Totem legendary</strong> — absorb shield for a % of healing done.</li>
+            <li><strong>Lava Flows</strong> — refund CD on Lava Burst and Lava Lash from Flame Shock direct/periodic ticks (max 2x/sec).</li>
+            <li><strong>Flametongue Weapon</strong> — spread Flame Shock to nearby targets on Lava Lash hit.</li>
+            <li><strong>Fire Nova (enemy-centered proc)</strong> — trigger Fire Nova originating from each Flame Shocked enemy.</li>
+            <li><strong>Maelstrom Weapons</strong> — per-ability free spell mapping at 50% effectiveness on every 10th melee cast.</li>
+            <li><strong>Frostbrand Weapon</strong> — talent-granted root rider on Frost Shock.</li>
+            <li><strong>Stormbound Echoes</strong> — command active Spirit Wolves to cast Chain Lightning at 20% effectiveness on Stormstrike.</li>
+            <li><strong>Improved Shields</strong> — increase Lightning Shield max stacks and grant DR while Earth Shield is active.</li>
+            <li><strong>Ancestral Swiftness</strong> — double movement speed bonus while at least one Spirit Wolf is active.</li>
+            <li><strong>Ancestral Fortitude</strong> — overheal buffer up to % max HP (doubled under Shamanistic Rage).</li>
+            <li><strong>Ancestral Harmony</strong> — global healing done and healing taken %.</li>
+            <li><strong>Earthliving Weapon</strong> — apply a 5s HoT + DR buff on direct heals.</li>
+            <li><strong>Tidal Focus</strong> — talent-accessible periodic damage tick haste + pet/totem attack speed.</li>
+            <li><strong>Elemental Overload / Totemic Wrath</strong> — totem Echo inheritance and totem/pet CDR scaling.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dl-bar">
+        <div class="dl-text">
+          <strong>Downloads</strong>
+          Full Markdown proposal and current proof-of-concept mod build (<code>v4</code>).
+        </div>
+        <div class="dl-actions">
+          <a class="dl-btn" href="./shaman-rework-dev-pitch.md" download>Download Proposal (.md)</a>
+          <a class="dl-btn mod-btn" href="./shaman-rework-v4.zip" download>Download PoC Mod (.zip)</a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Optional Change Legend (visible when Changes toggle is ON) -->
@@ -957,7 +1123,7 @@ const TALENTS = [
     desc: r => `Increases your critical strike damage by ${r * 10}%.` },
   { key: "elemental_mastery", tree: 0, row: 6, col: 1, ranks: 1, capstone: true, icon: "spell_shaman_thunderstorm", name: "Fulmination", change: "replace",
     note: "New Capstone (replaces Elemental Mastery).",
-    desc: () => `Capstone. Lightning Shield deals 200% increased damage. Upon reaching maximum stacks, your next Lightning Bolt or Earth Shock applies Lightning Shield's damage to each target hit and resets Lightning Shield stacks to 1. Lightning Shield stacks no longer reset on being hit.` },
+    desc: () => `Capstone. Lightning Shield deals 200% increased damage and its stacks no longer reset when hit. Upon reaching maximum stacks, your next Lightning Bolt or Earth Shock deals your full Lightning Shield damage (including stack bonuses) to each target hit, then resets Lightning Shield stacks to 1.` },
 
   // === ENHANCEMENT (1) ===
   { key: "enh_thundering_strikes", tree: 1, row: 0, col: 1, ranks: 5, icon: "Ability_ThunderBolt", name: "Improved Shields", change: "rework",
@@ -1429,8 +1595,8 @@ const ABILITY_SECTIONS = [
     items: [
       { name: "Lightning Shield", icon: "Spell_Nature_LightningShield", status: "rework", badge: "REWORK",
         meta: "Nature · Self-only · 0 yd",
-        short: "Stacking buff on damage dealt (+10% LS dmg/stack, cap 20). Resets to 1 when hit.",
-        detail: "Reworked into a self-only stacking buff that gains a stack whenever you deal damage (+10% Lightning Shield damage per stack, cap 20, max 1 stack per 0.2s lowered by CDR). Resets to 1 when hit (disabled by Fulmination). Recasting while active adds 1 stack. Cannot be cast on allies." },
+        short: "Keeps damage-when-hit (thorns). Dealing damage adds stacks (+10% thorns dmg/stack, cap 20). Resets to 1 when hit.",
+        detail: "Retains its current damage-when-hit (thorns) functionality, reworked into a self-only stacking buff. Gains a stack whenever you deal damage (+10% thorns damage per stack, cap 20, max 1 stack per 0.2s lowered by CDR). Resets to 1 when hit (disabled by Fulmination). Recasting while active adds 1 stack. Cannot be cast on allies."},
       { name: "Chain Lightning", icon: "Spell_Nature_ChainLightning", status: "rework", badge: "TWEAK",
         meta: "Nature · CD 2.4s → 3.0s · 28 yd",
         short: "Bounce damage falloff removed and baked into the base spell.",
@@ -1602,6 +1768,7 @@ document.querySelectorAll(".nav-tab[data-tab]").forEach(tabBtn => {
     document.querySelectorAll(".talent-only").forEach(el => el.classList.toggle("hidden", !isTalents));
     document.getElementById("abilitiesPanel").classList.toggle("active", target === "abilities");
     document.getElementById("legendariesPanel").classList.toggle("active", target === "legendaries");
+    document.getElementById("proposalPanel").classList.toggle("active", target === "proposal");
     hideTooltip();
   });
 });
