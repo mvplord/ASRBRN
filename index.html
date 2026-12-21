@@ -3,778 +3,1611 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Shaman Rework — Interactive Talent Tree Mockup</title>
+<title>Shaman — Azeroth Survivors Reborn Talents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&display=swap">
 <style>
   :root {
-    --bg: #070b12;
-    --frame: #101622;
-    --gold: #d9b25f;
-    --gold-bright: #f7d989;
-    --gold-dim: #6f5b31;
-    --text: #eef2f9;
-    --muted: #9aa8bf;
-    --green: #42e38e;
-    --blue: #3da5ff;
-    --amber: #ffb84d;
-    --red: #ff6b72;
-    --border: #2a3448;
+    --font-heading: "Friz Quadrata TT", "Friz Quadrata", "Friz Quadrata Std", "Cinzel", Georgia, serif;
+    --bg: #040507;
+    --panel: #07090c;
+    --gold: #d9b658;
+    --gold-bright: #f5d67b;
+    --gold-dim: #5c4b26;
+    --lime: #5dff1a;
+    --lime-soft: #96e650;
+    --text: #ece9df;
+    --muted: #98968f;
+    --line: rgba(235, 232, 224, 0.72);
+    --line-dim: rgba(200, 198, 190, 0.42);
+    --line-active: #f2cf68;
+    --twk: #3da5ff;
+    --rwk: #ffb84d;
+    --rep: #ff6b72;
   }
   * { box-sizing: border-box; }
+  h1, h2, h3, .title-strip span, .class-name, .nav-tab, .points-label,
+  .hex-label, .loadout-label, .game-btn, .sec-head h2, .ic-name, .tt-title, .modal h3 {
+    font-family: var(--font-heading);
+  }
   html, body {
     margin: 0; padding: 0;
-    background: radial-gradient(circle at 50% 0%, #142038 0%, var(--bg) 62%);
+    background: var(--bg);
     color: var(--text);
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-heading);
     min-height: 100vh;
+    overflow-x: hidden;
     user-select: none;
   }
-  .shell {
+  .sans {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  /* Outer Game Window Frame */
+  .window-outer {
     max-width: 1320px;
     margin: 0 auto;
-    padding: 14px 12px 28px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid #302819;
+    border-right: 1px solid #302819;
+    box-shadow: 0 0 80px rgba(0,0,0,0.95);
+    position: relative;
   }
-  .window {
-    background: linear-gradient(180deg, #131a29 0%, #0b101a 100%);
-    border: 2px solid var(--gold-dim);
-    border-radius: 14px;
-    box-shadow: 0 22px 60px rgba(0,0,0,0.7), inset 0 1px 0 rgba(247,217,137,0.2);
+
+  /* Very top title strip ("TALENTS") */
+  .title-strip {
+    height: 24px;
+    background: linear-gradient(180deg, #1b170e 0%, #090806 100%);
+    border-top: 2px solid #8a7038;
+    border-bottom: 1px solid #2b2416;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .title-strip span {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 3px #000;
+  }
+  .close-btn {
+    position: absolute; right: 6px; top: 3px;
+    width: 18px; height: 18px;
+    background: linear-gradient(180deg, #2d261a, #14110b);
+    border: 1px solid #57482a;
+    color: #c8beaa;
+    font-size: 12px; line-height: 1;
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: color 0.14s, filter 0.14s, border-color 0.14s;
+  }
+  .nav-tab:hover { color: #ece9df; filter: brightness(1.18); }
+
+  /* Header Bar */
+  .header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 12px 24px 10px;
+    background: linear-gradient(180deg, rgba(16,16,18,0.96) 0%, rgba(7,8,10,0.92) 100%);
+    position: relative;
+    z-index: 5;
+  }
+  .class-info {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .class-icon-wrap {
+    width: 50px; height: 50px;
+    border-radius: 6px;
+    border: 2px solid #2e2920;
+    box-shadow: 0 0 0 1px #000, 0 4px 14px rgba(0,0,0,0.8);
+    overflow: hidden;
+    background: #14171d;
+    flex-shrink: 0;
+  }
+  .class-icon-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .class-name {
+    font-size: 22px; font-weight: 700; color: #f6f4ee;
+    line-height: 1.08;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+  }
+  .class-sub {
+    font-size: 11px; color: #9c988e; margin-top: 2px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Center Beveled Tabs (CLASS / ACCOUNT / PET) */
+  .nav-tabs {
+    display: flex; align-items: center; gap: 18px;
+  }
+  .nav-tab {
+    position: relative;
+    min-width: 128px;
+    height: 30px;
+    padding: 0 20px;
+    background: linear-gradient(180deg, #1a1c20 0%, #0e1013 100%);
+    border: 1px solid #3c3e43;
+    clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+    color: #9e9d99;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: grid; place-items: center;
+    cursor: default;
+  }
+  .nav-tab.active {
+    color: var(--gold-bright);
+    border-color: #6b572c;
+    background: linear-gradient(180deg, #272219 0%, #110e0a 100%);
+    box-shadow: inset 0 -2px 0 var(--gold-bright);
+  }
+  .nav-tab.active::after {
+    content: "";
+    position: absolute; bottom: 0; left: 16%; right: 16%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+    box-shadow: 0 0 10px rgba(245,214,123,0.9);
+  }
+
+  /* Right: Points to Spend Ring */
+  .points-wrap {
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  }
+  .points-label {
+    text-align: right;
+    font-size: 10px; font-weight: 700; line-height: 1.15;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .points-ring {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    border: 2px solid #bfa054;
+    background: radial-gradient(circle at 50% 45%, #161812 0%, #070807 72%);
+    box-shadow: 0 0 14px rgba(191,160,84,0.35), inset 0 0 10px rgba(93,255,26,0.12);
+    display: grid; place-items: center;
+    color: #9be84d;
+    font-size: 20px; font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .points-ring.zero {
+    color: #a6a39a;
+    border-color: #55534d;
+    box-shadow: none;
+  }
+
+  /* Main Tree Canvas with Atmospheric Dark Monochrome Backdrop */
+  .canvas-stage {
+    flex: 1;
+    position: relative;
+    min-height: 610px;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% 35%, rgba(65,70,78,0.22) 0%, rgba(10,12,15,0.88) 65%, #040507 100%),
+      radial-gradient(ellipse 40% 55% at 15% 48%, rgba(120,125,135,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 45% 55% at 85% 48%, rgba(110,120,130,0.18) 0%, transparent 70%),
+      linear-gradient(180deg, #060709 0%, #0d0f12 38%, #090a0d 72%, #030406 100%);
     overflow: hidden;
   }
-  .topbar {
+  /* Subtle SVG landscape artwork layer (mountains / totems / waterfall silhouette) */
+  .backdrop-art {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    opacity: 0.42;
+    z-index: 0;
+  }
+  .tree-surface {
+    position: relative;
+    width: 100%;
+    max-width: 1280px;
+    height: 620px;
+    margin: 0 auto;
+    z-index: 2;
+  }
+  .connector-svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Root Crest Node */
+  .root-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 68px; height: 68px;
+    border-radius: 7px;
+    border: 2px solid #9fa3aa;
+    background: #101216;
+    box-shadow: 0 0 0 1px #000, 0 0 24px rgba(0,0,0,0.9);
+    overflow: hidden;
+    z-index: 4;
+  }
+  .root-node img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  /* Spec Hex Hub */
+  .hex-hub {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 64px; height: 70px;
+    cursor: pointer;
+    z-index: 5;
+    display: grid; place-items: center;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .hex-hub:hover { transform: translate(-50%, -50%) scale(1.06); }
+  .hex-outer {
+    position: absolute; inset: 0;
+    clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+    background: #4e5359;
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+  .hex-inner {
+    position: absolute; inset: 3px;
+    clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+    background: #0d1014;
+    overflow: hidden;
+  }
+  .hex-inner img {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(1) contrast(1.12) brightness(0.9);
+    transition: filter 0.2s;
+  }
+  .hex-hub.available .hex-outer {
+    background: var(--lime);
+  }
+  .hex-hub.available {
+    filter: drop-shadow(0 0 7px rgba(93,255,26,0.65));
+  }
+  .hex-hub.unlocked .hex-outer {
+    background: var(--gold-bright);
+  }
+  .hex-hub.unlocked .hex-inner img {
+    filter: none;
+  }
+  .hex-hub.unlocked {
+    filter: drop-shadow(0 0 9px rgba(245,214,123,0.55));
+  }
+  .hex-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 15px; font-weight: 700;
+    color: #d6d3cb;
+    text-shadow: 0 2px 6px #000, 0 0 10px #000;
+    white-space: nowrap;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .hex-label .spec-pts {
+    color: #9e9b93;
+    margin-left: 6px;
+    font-weight: 600;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .hex-label.unlocked .spec-pts {
+    color: var(--gold-bright);
+  }
+
+  /* Talent Nodes */
+  .t-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px; height: 44px;
+    cursor: pointer;
+    z-index: 5;
+    transition: transform 0.1s ease;
+  }
+  .t-node:hover { transform: translate(-50%, -50%) scale(1.09); z-index: 9; }
+  .t-node.milestone, .t-node.capstone {
+    width: 46px; height: 46px;
+  }
+  .t-frame {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    border: 2px solid #8a8d94;
+    background: #0d1014;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 0 1px #000, 0 4px 12px rgba(0,0,0,0.85);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .t-node.milestone .t-frame,
+  .t-node.capstone .t-frame {
+    border-radius: 6px;
+    border-width: 2px;
+  }
+  .t-frame img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    filter: grayscale(1) contrast(1.08) brightness(0.82);
+    transition: filter 0.18s;
+  }
+  .t-frame .svg-fb {
+    width: 100%; height: 100%; display: grid; place-items: center;
+    background: linear-gradient(135deg, #252930, #121418);
+    color: #c8c8cc; font-size: 16px; font-weight: 700;
+  }
+
+  /* States */
+  .t-node.available .t-frame {
+    border-color: var(--lime-soft);
+    box-shadow: 0 0 0 1px #000, 0 0 10px rgba(93,255,26,0.45);
+  }
+  .t-node.available .t-frame img {
+    filter: grayscale(0.35) brightness(0.95);
+  }
+  .t-node.invested .t-frame {
+    border-color: var(--lime);
+    box-shadow: 0 0 0 1px #000, 0 0 12px rgba(93,255,26,0.55);
+  }
+  .t-node.invested .t-frame img,
+  .t-node.maxed .t-frame img {
+    filter: none;
+  }
+  .t-node.maxed .t-frame {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 1px #000, 0 0 13px rgba(245,214,123,0.65);
+  }
+  .t-node.locked {
+    cursor: default;
+  }
+
+  /* Rank badge (bottom-right overlapping text like screenshot: 0/5) */
+  .t-rank {
+    position: absolute;
+    right: -8px; bottom: -5px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px; font-weight: 700;
+    color: #c9c6be;
+    text-shadow: 0 1px 2px #000, 0 0 4px #000, -1px 0 2px #000, 1px 0 2px #000;
+    pointer-events: none;
+    letter-spacing: -0.02em;
+  }
+  .t-node.available .t-rank { color: #b7f56c; }
+  .t-node.invested .t-rank { color: #7dff3f; }
+  .t-node.maxed .t-rank { color: var(--gold-bright); }
+
+  /* Optional change highlight pip */
+  .change-pip {
+    display: none;
+    position: absolute;
+    top: -4px; right: -4px;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    border: 1.5px solid #000;
+    box-shadow: 0 0 6px rgba(0,0,0,0.9);
+    pointer-events: none;
+    z-index: 6;
+  }
+  body.show-changes .t-node[data-change] .change-pip { display: block; }
+  .change-pip.tweak { background: var(--twk); }
+  .change-pip.rework { background: var(--rwk); }
+  .change-pip.replace { background: var(--rep); }
+  body.show-changes .t-node[data-change="tweak"] .t-frame { box-shadow: 0 0 0 2px rgba(61,165,255,0.75); }
+  body.show-changes .t-node[data-change="rework"] .t-frame { box-shadow: 0 0 0 2px rgba(255,184,77,0.85); }
+  body.show-changes .t-node[data-change="replace"] .t-frame { box-shadow: 0 0 0 2px rgba(255,107,114,0.85); }
+
+  /* Bottom Bar */
+  .bottom-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 14px;
-    padding: 11px 16px;
-    background: linear-gradient(180deg, #1d263b 0%, #121928 100%);
-    border-bottom: 1px solid var(--gold-dim);
+    gap: 12px;
+    padding: 10px 22px 12px;
+    background: linear-gradient(180deg, rgba(6,7,9,0.94) 0%, #050607 100%);
+    border-top: 1px solid #1e1a12;
+    position: relative;
+    z-index: 5;
   }
-  .title-wrap {
-    display: flex; align-items: center; gap: 10px;
+  .loadout-group {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
   }
-  .class-crest {
-    width: 34px; height: 34px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #44b1ff, #0b4fa3 65%, #06254f);
-    border: 2px solid var(--gold);
-    display: grid; place-items: center;
-    box-shadow: 0 0 14px rgba(61,165,255,0.45);
-    flex-shrink: 0;
+  .loadout-label {
+    font-size: 11px; color: var(--gold); font-weight: 700;
+    margin-bottom: 2px; width: 100%;
   }
-  .title-wrap h1 {
-    margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: 0.02em;
-    color: var(--gold-bright);
-  }
-  .title-wrap p {
-    margin: 1px 0 0; font-size: 0.72rem; color: var(--muted);
-  }
-  .hud-controls {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  }
-  .pts-badge {
-    display: inline-flex; align-items: center; gap: 7px;
-    background: #0a101b;
-    border: 1px solid var(--gold-dim);
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.8rem; font-weight: 700;
-  }
-  .pts-num {
-    color: var(--gold-bright);
-    font-size: 0.94rem;
-    min-width: 18px;
-    text-align: center;
-  }
-  .split-badge {
-    font-size: 0.78rem; font-weight: 700; color: #c7d5ec;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid var(--border);
-    padding: 5px 10px; border-radius: 999px;
-  }
-  .btn {
-    border: 1px solid var(--gold-dim);
-    background: linear-gradient(180deg, #252f45, #182033);
-    color: var(--text);
-    font-size: 0.76rem; font-weight: 700;
-    padding: 6px 11px; border-radius: 8px;
+  .slot-btn {
+    width: 26px; height: 24px;
+    background: linear-gradient(180deg, #16181c, #0c0d10);
+    border: 1px solid #35373b;
+    color: #96948c;
+    font-size: 12px; font-weight: 700;
     cursor: pointer;
-    transition: border-color 0.15s, filter 0.15s;
+    display: grid; place-items: center;
   }
-  .btn:hover { border-color: var(--gold-bright); filter: brightness(1.08); }
-  .btn.active {
-    background: linear-gradient(180deg, #1b4d7c, #123456);
-    border-color: var(--blue);
+  .slot-btn:hover { border-color: #826d3c; color: #ece9df; }
+  .slot-btn.active {
+    border-color: var(--gold);
     color: #fff;
+    background: linear-gradient(180deg, #2d2517, #15110a);
+    box-shadow: 0 0 8px rgba(217,182,88,0.3);
   }
+  .loadout-input {
+    height: 24px;
+    width: 190px;
+    padding: 0 9px;
+    background: #0a0b0e;
+    border: 1px solid #333539;
+    color: #dcd9d0;
+    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    outline: none;
+  }
+  .loadout-input:focus { border-color: var(--gold-dim); }
+  .loadout-input::placeholder { color: #67655e; }
 
-  /* Tree Grid */
-  .trees-wrap {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    position: relative;
+  .action-group {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding-top: 10px;
   }
-  @media (max-width: 980px) {
-    .trees-wrap { grid-template-columns: 1fr; }
-    .tree { border-right: none !important; border-bottom: 1px solid var(--gold-dim); }
-    .tree:last-child { border-bottom: none; }
-  }
-  .tree {
-    position: relative;
-    padding: 14px 12px 18px;
-    border-right: 1px solid rgba(111,91,49,0.55);
-    overflow: hidden;
-    transition: filter 0.25s;
-  }
-  .tree:last-child { border-right: none; }
-  .tree-bg {
-    position: absolute; inset: 0; z-index: 0;
-    transition: filter 0.3s, opacity 0.3s;
-    pointer-events: none;
-  }
-  .tree[data-tree="0"] .tree-bg {
-    background:
-      radial-gradient(circle at 50% 18%, rgba(47,150,255,0.28), transparent 55%),
-      radial-gradient(circle at 20% 80%, rgba(255,140,48,0.16), transparent 50%),
-      linear-gradient(180deg, #0d1d34 0%, #09121f 100%);
-  }
-  .tree[data-tree="1"] .tree-bg {
-    background:
-      radial-gradient(circle at 50% 22%, rgba(255,145,58,0.26), transparent 55%),
-      radial-gradient(circle at 80% 75%, rgba(61,165,255,0.14), transparent 50%),
-      linear-gradient(180deg, #221712 0%, #0f1018 100%);
-  }
-  .tree[data-tree="2"] .tree-bg {
-    background:
-      radial-gradient(circle at 50% 20%, rgba(44,210,152,0.25), transparent 55%),
-      radial-gradient(circle at 30% 80%, rgba(47,150,255,0.15), transparent 50%),
-      linear-gradient(180deg, #0c211d 0%, #091315 100%);
-  }
-  .tree.closed .tree-bg {
-    filter: grayscale(1) brightness(0.68);
-  }
-  .tree-content {
-    position: relative; z-index: 1;
-    display: flex; flex-direction: column; align-items: center;
-  }
-
-  /* Tree Hub Hexagon */
-  .hub-btn {
-    position: relative;
-    width: 146px; height: 48px;
-    margin-bottom: 12px;
-    background: transparent;
-    border: none; padding: 0;
+  .game-btn {
+    height: 28px;
+    padding: 0 22px;
+    background: linear-gradient(180deg, #1e2024 0%, #0e1013 100%);
+    border: 1px solid #44464b;
+    clip-path: polygon(9px 0%, calc(100% - 9px) 0%, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0% 50%);
+    color: var(--gold);
+    font-size: 12px; font-weight: 700;
     cursor: pointer;
-    display: grid; place-items: center;
+    font-family: var(--font-heading);
+    transition: filter 0.12s, color 0.12s;
   }
-  .hub-btn svg.hex-bg {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.65));
+  .game-btn:hover { filter: brightness(1.22); color: var(--gold-bright); }
+  .game-btn.secondary {
+    color: #b7b5ad;
+    padding: 0 16px;
+    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  .hub-label {
-    position: relative; z-index: 2;
-    display: flex; flex-direction: column; align-items: center;
-    line-height: 1.05;
-  }
-  .hub-name {
-    font-size: 0.86rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  .game-btn.secondary.active {
     color: var(--gold-bright);
-  }
-  .tree.closed .hub-name { color: #b7c2d6; }
-  .hub-pts {
-    font-size: 0.68rem; font-weight: 700; color: var(--muted);
-  }
-  .tree:not(.closed) .hub-pts { color: var(--green); }
-
-  /* Talent Web Canvas */
-  .web-grid {
-    position: relative;
-    width: 100%;
-    max-width: 340px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(7, 68px);
-    gap: 10px 14px;
-    align-items: center;
-    justify-items: center;
-  }
-  .links-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
+    background: linear-gradient(180deg, #2d2515, #141009);
+    border-color: var(--gold);
   }
 
-  /* Talent Node */
-  .node {
-    position: relative; z-index: 2;
-    width: 58px; height: 58px;
-    border-radius: 10px;
-    border: 2px solid #49546b;
-    background: linear-gradient(180deg, #1b2436, #0d1320);
-    display: grid; place-items: center;
-    cursor: pointer;
-    transition: transform 0.08s, border-color 0.15s, box-shadow 0.15s, filter 0.15s;
-    padding: 0;
-  }
-  .node.milestone {
-    width: 62px; height: 62px;
-    border-radius: 14px;
-    border-width: 2.5px;
-  }
-  .node.capstone {
-    width: 66px; height: 66px;
-    border-radius: 50%;
-    border-width: 3px;
-  }
-  .node:hover { transform: translateY(-2px) scale(1.04); z-index: 5; }
-  .node.locked {
-    filter: grayscale(0.85) brightness(0.62);
-    border-color: #3a4252;
-  }
-  .node.available {
-    border-color: var(--green);
-    box-shadow: 0 0 12px rgba(66,227,142,0.3);
-  }
-  .node.partial {
-    border-color: var(--green);
-    box-shadow: 0 0 12px rgba(66,227,142,0.38);
-  }
-  .node.maxed {
-    border-color: var(--gold-bright);
-    box-shadow: 0 0 15px rgba(247,217,137,0.48), inset 0 0 10px rgba(247,217,137,0.18);
-  }
-  .node-icon {
-    width: 32px; height: 32px;
-    display: grid; place-items: center;
-    pointer-events: none;
-  }
-  .node-icon svg { width: 28px; height: 28px; }
-  .node-rank {
-    position: absolute;
-    bottom: -7px; right: -7px;
-    background: #080d16;
-    border: 1px solid #59657d;
-    color: #c7d4eb;
-    font-size: 0.66rem; font-weight: 800;
-    padding: 1px 5px; border-radius: 5px;
-    line-height: 1.2;
-    pointer-events: none;
-  }
-  .node.available .node-rank, .node.partial .node-rank { border-color: var(--green); color: var(--green); }
-  .node.maxed .node-rank { border-color: var(--gold-bright); color: var(--gold-bright); }
-  .node.capstone .node-rank { bottom: -4px; right: -4px; }
-
-  .chg-pip {
+  /* Legend strip (shown only when Highlight Changes is active) */
+  .change-legend {
     display: none;
-    position: absolute;
-    top: -6px; left: -6px;
-    font-size: 0.56rem; font-weight: 900; letter-spacing: 0.03em;
-    padding: 1px 4px; border-radius: 4px;
-    text-transform: uppercase;
-    pointer-events: none;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    align-items: center;
+    gap: 14px;
+    font-size: 11px;
+    color: #b8b5ac;
+    padding: 5px 22px;
+    background: rgba(15,17,22,0.92);
+    border-top: 1px solid #262218;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  body.show-changes .chg-pip { display: block; }
-  .chg-tweak { background: #134e34; color: #7dffbe; border: 1px solid #42e38e; }
-  .chg-rework { background: #5a330e; color: #ffd089; border: 1px solid #ffb84d; }
-  .chg-replace { background: #5b1720; color: #ffadb3; border: 1px solid #ff6b72; }
-
-  .node-name-mini {
-    position: absolute;
-    bottom: -18px; left: 50%; transform: translateX(-50%);
-    font-size: 0.59rem; font-weight: 600; color: rgba(226,234,248,0.82);
-    white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.95);
-    pointer-events: none;
-  }
-  .row-hint {
-    position: absolute; left: 2px;
-    font-size: 0.58rem; font-weight: 700; color: rgba(154,168,191,0.52);
-    pointer-events: none;
-  }
-
-  .legend-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 8px;
-    padding: 9px 16px;
-    border-top: 1px solid rgba(111,91,49,0.55);
-    background: #0d1320;
-    font-size: 0.72rem; color: var(--muted);
-  }
-  .legend-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  body.show-changes .change-legend { display: flex; flex-wrap: wrap; }
   .leg-dot {
-    width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: middle;
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle;
   }
 
-  /* Tooltip */
+  /* Floating WoW-style Tooltip */
   .tooltip {
     position: fixed;
+    pointer-events: none;
     z-index: 100;
     width: 310px;
-    max-width: calc(100vw - 20px);
-    background: rgba(10, 14, 24, 0.97);
-    border: 1px solid var(--gold);
-    border-radius: 10px;
-    padding: 11px 13px;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.85);
-    pointer-events: none;
+    background: rgba(10, 12, 16, 0.96);
+    border: 1px solid #8c7748;
+    box-shadow: 0 10px 34px rgba(0,0,0,0.92), inset 0 0 0 1px rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 10px 12px;
     display: none;
-    font-size: 0.78rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     line-height: 1.42;
   }
-  .tt-head {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-    margin-bottom: 3px;
+  .tt-title {
+    font-family: var(--font-heading);
+    font-size: 15px; font-weight: 700; color: #fff;
+    margin-bottom: 2px;
   }
-  .tt-title { font-size: 0.92rem; font-weight: 800; color: var(--gold-bright); }
-  .tt-rank { font-size: 0.74rem; font-weight: 700; color: #dbe7fb; white-space: nowrap; }
-  .tt-sub { font-size: 0.7rem; color: var(--muted); margin-bottom: 7px; }
-  .tt-body { color: #f1f5fc; margin-bottom: 6px; }
-  .tt-next-lbl { font-size: 0.7rem; font-weight: 700; color: var(--gold); margin-top: 6px; }
-  .tt-next { color: #cfe6ff; }
-  .tt-lock {
-    margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.09);
-    color: #ff8e94; font-size: 0.72rem; font-weight: 600;
+  .tt-meta {
+    font-size: 11px; color: #c7c3b8; margin-bottom: 6px;
+    display: flex; justify-content: space-between;
   }
-  .tt-change {
-    margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.09);
-    font-size: 0.7rem; color: #ffd089;
+  .tt-desc {
+    font-size: 12px; color: #ffd100; margin-bottom: 6px;
+  }
+  .tt-next-label {
+    font-size: 11px; font-weight: 700; color: #e2e0d8; margin-top: 5px;
+  }
+  .tt-next {
+    font-size: 12px; color: #ffd100; margin-bottom: 5px;
+  }
+  .tt-req {
+    font-size: 11px; color: #ff4f4f; margin-top: 4px;
+  }
+  .tt-note {
+    font-size: 11px; color: #7dc7ff;
+    margin-top: 6px; padding-top: 5px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .tt-hint {
+    font-size: 10px; color: #8c8a82; margin-top: 6px;
+  }
+
+  /* Inline Import/Export Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.72);
+    z-index: 200;
+    display: none;
+    place-items: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    width: 100%; max-width: 480px;
+    background: #0e1014;
+    border: 1px solid #8a7038;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.95);
+    padding: 16px 18px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .modal h3 {
+    margin: 0 0 8px; color: var(--gold-bright);
+    font-family: var(--font-heading);
+    font-size: 16px;
+  }
+  .modal p {
+    margin: 0 0 10px; font-size: 12px; color: #a8a69e;
+  }
+  .modal textarea {
+    width: 100%; height: 96px;
+    background: #060709;
+    border: 1px solid #3c3e43;
+    color: #e8e6de;
+    padding: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    resize: vertical;
+  }
+  .modal-actions {
+    display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;
+  }
+  .modal-msg {
+    font-size: 11px; color: var(--lime-soft); margin-top: 6px; min-height: 15px;
+  }
+
+  
+  /* Abilities & Legendaries Showcase Panels */
+  .tab-panel {
+    display: none;
+    flex: 1;
+    padding: 20px 26px 28px;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(55,60,72,0.18) 0%, transparent 65%),
+      linear-gradient(180deg, #07090d 0%, #050608 100%);
+    min-height: 610px;
+  }
+  .tab-panel.active { display: block; }
+  .panel-inner { max-width: 1220px; margin: 0 auto; }
+  .sec-head {
+    display: flex; align-items: baseline; gap: 10px;
+    margin: 18px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #2b2416;
+  }
+  .sec-head:first-child { margin-top: 2px; }
+  .sec-head h2 {
+    margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--gold-bright);
+  }
+  .sec-head span {
+    font-size: 11px; color: #8c8a82;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 11px;
+  }
+  .info-card {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 13px;
+    background: linear-gradient(180deg, rgba(22,25,31,0.92) 0%, rgba(12,14,18,0.95) 100%);
+    border: 1px solid #2c2f36;
+    border-radius: 5px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+    cursor: default;
+    transition: border-color 0.14s, transform 0.1s, box-shadow 0.14s;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .info-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.75), 0 0 10px rgba(217,182,88,0.18);
+  }
+  .info-card.leg-card {
+    border-color: #4f3a1c;
+    background: linear-gradient(180deg, rgba(32,24,14,0.88) 0%, rgba(14,12,10,0.96) 100%);
+  }
+  .info-card.leg-card:hover {
+    border-color: #ff9f2e;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.78), 0 0 12px rgba(255,128,0,0.25);
+  }
+  .info-card.removed-card {
+    opacity: 0.78;
+    border-color: #472427;
+    background: linear-gradient(180deg, rgba(28,15,17,0.88) 0%, rgba(14,9,10,0.95) 100%);
+  }
+  .ic-icon {
+    width: 44px; height: 44px; border-radius: 5px;
+    border: 2px solid #59554d;
+    overflow: hidden; flex-shrink: 0;
+    background: #101216;
+    box-shadow: 0 0 0 1px #000;
+  }
+  .info-card.leg-card .ic-icon { border-color: #ff8000; }
+  .info-card.new-card .ic-icon { border-color: var(--lime-soft); }
+  .info-card.removed-card .ic-icon { border-color: #c84b52; filter: grayscale(0.8); }
+  .ic-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ic-body { flex: 1; min-width: 0; }
+  .ic-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ic-name {
+    font-family: var(--font-heading);
+    font-size: 14px; font-weight: 700; color: #f6f4ee;
+  }
+  .info-card.leg-card .ic-name { color: #ff9922; }
+  .info-card.removed-card .ic-name { color: #ff8b90; text-decoration: line-through; }
+  .ic-badge {
+    font-size: 9px; font-weight: 800; letter-spacing: 0.06em;
+    padding: 2px 6px; border-radius: 3px; text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .b-new { background: rgba(93,255,26,0.16); color: #8dff59; border: 1px solid rgba(93,255,26,0.45); }
+  .b-rework { background: rgba(255,184,77,0.16); color: #ffc76b; border: 1px solid rgba(255,184,77,0.45); }
+  .b-removed { background: rgba(255,107,114,0.18); color: #ff8a90; border: 1px solid rgba(255,107,114,0.48); }
+  .b-placeholder { background: rgba(155,165,185,0.16); color: #c4ccda; border: 1px solid rgba(155,165,185,0.4); }
+  .ic-meta {
+    font-size: 10.5px; color: #9c988e; margin: 2px 0 5px;
+  }
+  .ic-desc {
+    font-size: 11.5px; color: #dbd8cf; line-height: 1.4;
+  }
+  .ic-tags {
+    display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;
+  }
+  .ic-tag {
+    font-size: 9.5px; font-weight: 600; color: #d9b658;
+    background: rgba(217,182,88,0.1);
+    border: 1px solid rgba(217,182,88,0.28);
+    padding: 1px 6px; border-radius: 3px;
+  }
+  .talent-only.hidden { display: none !important; }
+
+  /* Responsive scroll wrapper for narrow screens */
+  .stage-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-width: 1020px) {
+    .tree-surface { min-width: 1040px; }
+    .header { grid-template-columns: 1fr; gap: 10px; text-align: center; }
+    .class-info, .points-wrap { justify-content: center; }
+    .nav-tabs { justify-content: center; }
   }
 </style>
 </head>
 <body class="show-changes">
-<div class="shell">
-  <div class="window">
-    <div class="topbar">
-      <div class="title-wrap">
-        <div class="class-crest" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-            <path d="M13.5 2L5.5 13h5l-1 9 9-12h-5l0-8z" fill="#e8f5ff" stroke="#78c4ff" stroke-width="1"/>
-          </svg>
-        </div>
-        <div>
-          <h1>SHAMAN — Proposed Talent Rework</h1>
-          <p>Left-click to learn · Right-click to refund · Click tree hexagon to open</p>
-        </div>
+<div class="window-outer">
+  <!-- Top Title Strip -->
+  <div class="title-strip">
+    <span>TALENTS</span>
+    <div class="close-btn" title="Reborn UI Mockup">×</div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="class-info">
+      <div class="class-icon-wrap">
+        <img src="https://wow.zamimg.com/images/wow/icons/large/classicon_shaman.jpg" alt="Shaman" onerror="this.style.display='none';this.parentNode.innerHTML='<div style=&quot;display:grid;place-items:center;height:100%;color:#f5d67b;font-weight:800;&quot;>SH</div>'" />
       </div>
-      <div class="hud-controls">
-        <span class="pts-badge">Points left <span class="pts-num" id="ptsLeft">52</span></span>
-        <span class="split-badge" id="splitBadge">0 / 0 / 0</span>
-        <button type="button" class="btn active" id="btnToggleChanges">Highlight Changes</button>
-        <button type="button" class="btn" id="btnReset">Reset All</button>
+      <div>
+        <div class="class-name">Shaman</div>
+        <div class="class-sub">Talents · every point earned</div>
       </div>
     </div>
 
-    <div class="trees-wrap" id="treesWrap"></div>
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="nav-tab active" data-tab="talents">TALENTS</button>
+      <button type="button" class="nav-tab" data-tab="abilities">ABILITIES</button>
+      <button type="button" class="nav-tab" data-tab="legendaries">LEGENDARIES</button>
+    </div>
 
-    <div class="legend-bar">
-      <div class="legend-items">
-        <span><i class="leg-dot" style="background:#42e38e;"></i>Available</span>
-        <span><i class="leg-dot" style="background:#f7d989;"></i>Maxed</span>
-        <span><i class="leg-dot" style="background:#ffb84d;"></i>Reworked</span>
-        <span><i class="leg-dot" style="background:#ff6b72;"></i>Replaced</span>
+    <div class="points-wrap talent-only">
+      <div class="points-label">POINTS<br />TO SPEND</div>
+      <div class="points-ring" id="pointsRing">52</div>
+    </div>
+  </div>
+
+  <!-- Main Interactive Talent Canvas -->
+  <div class="stage-scroll talent-only" id="talentsPanel">
+    <div class="canvas-stage">
+      <!-- Subtle painted dark monochrome backdrop SVG (mountains, storm clouds, totems, waterfall) -->
+      <svg class="backdrop-art" viewBox="0 0 1280 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="mistL" cx="18%" cy="32%" r="36%">
+            <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="mistR" cx="84%" cy="38%" r="38%">
+            <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1280" height="620" fill="url(#mistL)"/>
+        <rect width="1280" height="620" fill="url(#mistR)"/>
+        <!-- Left Jagged Mountain Peaks (Elemental) -->
+        <path d="M0 440 L75 300 L145 215 L210 290 L265 235 L335 340 L410 385 L410 620 L0 620 Z" fill="#17191d"/>
+        <path d="M145 215 L178 265 L142 295 L125 250 Z" fill="#2b2e35"/>
+        <!-- Lightning bolts in Elemental sky -->
+        <path d="M98 110 L118 155 L106 160 L132 215" stroke="#c8cdd6" stroke-width="1.4" fill="none" opacity="0.45"/>
+        <path d="M192 92 L176 138 L188 143 L165 190" stroke="#aeb4bf" stroke-width="1" fill="none" opacity="0.3"/>
+        <!-- Center Mesa & Shaman Totem Silhouettes (Enhancement) -->
+        <path d="M360 440 L460 390 L610 400 L770 365 L910 395 L980 460 L980 620 L360 620 Z" fill="#131519"/>
+        <rect x="448" y="295" width="22" height="125" rx="3" fill="#202328"/>
+        <path d="M438 302 L480 302 L472 280 L446 280 Z" fill="#25282e"/>
+        <rect x="822" y="318" width="16" height="92" rx="2" fill="#1e2026"/>
+        <path d="M812 325 L848 325 L842 308 L818 308 Z" fill="#25282e"/>
+        <!-- Right Waterfall Cliffs & Carved Pillar (Restoration) -->
+        <path d="M870 620 L920 340 L1020 265 L1120 225 L1280 200 L1280 620 Z" fill="#181b1f"/>
+        <path d="M1025 268 Q1038 360 1018 455 Q1000 510 985 620 L1025 620 Q1050 510 1068 455 Q1084 360 1072 256 Z" fill="#3a4048" opacity="0.55"/>
+        <path d="M1110 250 Q1125 335 1105 425 L1132 425 Q1148 335 1136 244 Z" fill="#464d57" opacity="0.45"/>
+        <rect x="1192" y="328" width="38" height="150" rx="5" fill="#24272d"/>
+      </svg>
+
+      <div class="tree-surface" id="treeSurface">
+        <svg class="connector-svg" id="connectorSvg" viewBox="0 0 1280 620"></svg>
+        <div id="nodesLayer"></div>
       </div>
-      <span>52 total points · Hub costs 1 pt · Each row needs 5 pts in tree</span>
+    </div>
+  </div>
+
+  <!-- Abilities Tab Panel -->
+  <div class="tab-panel" id="abilitiesPanel">
+    <div class="panel-inner" id="abilitiesContent"></div>
+  </div>
+
+  <!-- Legendaries Tab Panel -->
+  <div class="tab-panel" id="legendariesPanel">
+    <div class="panel-inner" id="legendariesContent"></div>
+  </div>
+
+  <!-- Optional Change Legend (visible when Changes toggle is ON) -->
+  <div class="change-legend talent-only">
+    <span><strong style="color:#f5d67b;">Rework Changes:</strong></span>
+    <span><span class="leg-dot" style="background:var(--twk);"></span>Tweaked</span>
+    <span><span class="leg-dot" style="background:var(--rwk);"></span>Reworked</span>
+    <span><span class="leg-dot" style="background:var(--rep);"></span>Replaced / New</span>
+    <span style="margin-left:auto;color:#8e8c84;">Left-click learn · Right-click refund · 5 pts per row gate</span>
+  </div>
+
+  <!-- Bottom Bar (Loadouts, Changes Toggle, Import/Export, Reset all) -->
+  <div class="bottom-bar talent-only">
+    <div>
+      <div class="loadout-label">Loadout</div>
+      <div class="loadout-group">
+        <button class="slot-btn active" data-slot="0" title="Loadout 1">1</button>
+        <button class="slot-btn" data-slot="1" title="Loadout 2">2</button>
+        <button class="slot-btn" data-slot="2" title="Loadout 3">3</button>
+        <button class="slot-btn" data-slot="3" title="Loadout 4">4</button>
+        <button class="slot-btn" data-slot="4" title="Loadout 5">5</button>
+        <input class="loadout-input" id="loadoutName" type="text" placeholder="Name this loadout" maxlength="32" />
+      </div>
+    </div>
+
+    <div class="action-group">
+      <button class="game-btn secondary active" id="toggleChangesBtn">Highlight Changes</button>
+      <button class="game-btn" id="importExportBtn">Import / Export</button>
+      <button class="game-btn" id="resetBtn">Reset all</button>
     </div>
   </div>
 </div>
 
+<!-- Tooltip -->
 <div class="tooltip" id="tooltip"></div>
 
+<!-- Import / Export Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h3>Import / Export Build</h3>
+    <p>Copy the build string below to share in Discord, or paste one in and click <strong>Import</strong>.</p>
+    <textarea id="buildCode" spellcheck="false"></textarea>
+    <div class="modal-msg" id="modalMsg"></div>
+    <div class="modal-actions">
+      <button class="game-btn secondary" id="copyCodeBtn">Copy</button>
+      <button class="game-btn secondary" id="applyCodeBtn">Import</button>
+      <button class="game-btn" id="closeModalBtn">Close</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const MAX_POINTS = 52;
-const TREES = [
-  { id: 0, name: "Elemental", accent: "#3da5ff" },
-  { id: 1, name: "Enhancement", accent: "#ff9d47" },
-  { id: 2, name: "Restoration", accent: "#3bd69c" }
+const TOTAL_POINTS = 52;
+const ICON_BASE = "https://wow.zamimg.com/images/wow/icons/large/";
+const iconUrl = name => `${ICON_BASE}${name.toLowerCase()}.jpg`;
+
+// Exact coordinates matching the Azeroth Survivors Reborn 3-tree screenshot (1280 x 620 canvas)
+const ROOT_POS = { x: 640, y: 60 };
+
+// Vertically upright, level-row layout so every 5-pt tier gate lines up cleanly across all 3 specs
+const TREE_CX = [245, 640, 1035];
+const ROW_Y = [226, 284, 342, 400, 458, 516, 574];
+
+const SPECS = [
+  { id: 0, name: "Elemental",   icon: "spell_nature_callstorm",        hub: { x: TREE_CX[0], y: 152 }, label: { x: TREE_CX[0] - 96, y: 152 } },
+  { id: 1, name: "Enhancement", icon: "spell_nature_rockbiter",        hub: { x: TREE_CX[1], y: 152 }, label: { x: TREE_CX[1] - 102, y: 152 } },
+  { id: 2, name: "Restoration", icon: "spell_nature_healingwavegreater", hub: { x: TREE_CX[2], y: 152 }, label: { x: TREE_CX[2] + 98, y: 152 } },
 ];
 
-// Inline crisp SVG glyphs by icon category
-const ICONS = {
-  bolt: '<svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="#6bc3ff" stroke="#e8f6ff" stroke-width="1.2"/></svg>',
-  chain: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 17l5-6 4 3 7-9" stroke="#7dd0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="17" r="2.2" fill="#fff"/><circle cx="13" cy="14" r="2.2" fill="#7dd0ff"/><circle cx="20" cy="5" r="2.2" fill="#fff"/></svg>',
-  flame: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2c2 4 6 6.5 6 11a6 6 0 11-12 0c0-2.5 1.4-4.6 3-6-.2 2 .8 3 2 3-1-3 .2-5.5 1-8z" fill="#ff8a3d" stroke="#ffe1a8" stroke-width="1.1"/></svg>',
-  shield: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6l8-3z" fill="#2c7be5" stroke="#bfe0ff" stroke-width="1.3"/><path d="M12 7v10M8.5 11.5h7" stroke="#e8f6ff" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  earth: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#8b6b4a" stroke="#e6c89d" stroke-width="1.3"/><path d="M7 14l4-5 3 3 3-4" stroke="#f7e7cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  frost: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="#9be4ff" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="#e6f9ff"/></svg>',
-  axe: '<svg viewBox="0 0 24 24" fill="none"><path d="M5 19L16 8M13 5c3.5-.5 6 2 5.5 5.5L13 5z" stroke="#ffd28a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 5l5.5 5.5-2.5 2.5L10.5 7.5 13 5z" fill="#ff9442"/></svg>',
-  wolf: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 17l2-9 4 3h4l4-3 2 9-4 3H8l-4-3z" fill="#7c98c4" stroke="#e6effc" stroke-width="1.2"/><circle cx="9.5" cy="13.5" r="1.2" fill="#fff"/><circle cx="14.5" cy="13.5" r="1.2" fill="#fff"/></svg>',
-  wind: '<svg viewBox="0 0 24 24" fill="none"><path d="M3 9h11a3 3 0 100-6 2.5 2.5 0 00-2.5 2M3 13h15a3 3 0 110 6 2.5 2.5 0 01-2.5-2M5 17h6" stroke="#b5e3ff" stroke-width="2" stroke-linecap="round"/></svg>',
-  totem: '<svg viewBox="0 0 24 24" fill="none"><rect x="8" y="4" width="8" height="17" rx="2" fill="#b3743b" stroke="#f7d59c" stroke-width="1.3"/><path d="M5 8h14M10 12h4M10 16h4" stroke="#ffecc8" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  wave: '<svg viewBox="0 0 24 24" fill="none"><path d="M3 14c2-4 5-4 7 0s5 4 7 0 4-3 4-3" stroke="#53f0b3" stroke-width="2.4" stroke-linecap="round"/><path d="M3 18c2-3 5-3 7 0s5 3 7 0 4-2 4-2" stroke="#2fb8ff" stroke-width="2" stroke-linecap="round"/></svg>',
-  leaf: '<svg viewBox="0 0 24 24" fill="none"><path d="M19 4C11 4 5 9 5 17c0 1.2.2 2.2.5 3 8 0 13.5-5.5 13.5-16z" fill="#3cd68f" stroke="#d8ffea" stroke-width="1.2"/><path d="M6 19l9-9" stroke="#eafff3" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  star: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 6.3L22 9.2l-5 4.9 1.2 7L12 17.8 5.8 21l1.2-7-5-4.9 7.1-.9L12 2z" fill="#f7d16c" stroke="#fff3c9" stroke-width="1"/></svg>',
-  skull: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3a7 7 0 00-7 7c0 2.6 1.4 4.8 3.5 6V19h7v-3C17.6 14.8 19 12.6 19 10a7 7 0 00-7-7z" fill="#c9d4e8" stroke="#fff" stroke-width="1"/><circle cx="9.5" cy="10.5" r="1.4" fill="#182235"/><circle cx="14.5" cy="10.5" r="1.4" fill="#182235"/></svg>',
-  heart: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7.5-4.8-7.5-10A4.5 4.5 0 0112 6.8 4.5 4.5 0 0119.5 10c0 5.2-7.5 10-7.5 10z" fill="#46e09c" stroke="#d8ffec" stroke-width="1.2"/></svg>',
-  clock: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#1d3557" stroke="#8ecae6" stroke-width="1.6"/><path d="M12 7v5l3.5 2" stroke="#f7d989" stroke-width="2" stroke-linecap="round"/></svg>',
-  eye: '<svg viewBox="0 0 24 24" fill="none"><path d="M2.5 12S6.5 6 12 6s9.5 6 9.5 6-4 6-9.5 6-9.5-6-9.5-6z" fill="#1e3c5a" stroke="#9bd1ff" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="#ffd166"/></svg>'
+function makeTreePos(cx) {
+  return {
+    "0,1": [cx - 48, ROW_Y[0]], "0,2": [cx + 48, ROW_Y[0]],
+    "1,0": [cx - 86, ROW_Y[1]], "1,2": [cx + 86, ROW_Y[1]],
+    "2,1": [cx - 46, ROW_Y[2]], "2,2": [cx + 56, ROW_Y[2]],
+    "3,0": [cx - 86, ROW_Y[3]], "3,2": [cx + 86, ROW_Y[3]],
+    "4,1": [cx - 46, ROW_Y[4]], "4,2": [cx + 56, ROW_Y[4]],
+    "5,0": [cx - 86, ROW_Y[5]], "5,2": [cx + 86, ROW_Y[5]],
+    "6,1": [cx,      ROW_Y[6]],
+  };
+}
+const POS = {
+  0: makeTreePos(TREE_CX[0]),
+  1: makeTreePos(TREE_CX[1]),
+  2: makeTreePos(TREE_CX[2]),
 };
 
+// Visual web connections per tree (always includes any hard `req`)
+const TREE_LINKS = {
+  0: [
+    ["hub", "convection"], ["hub", "concussion"],
+    ["convection", "earths_grasp"], ["convection", "concussion"],
+    ["concussion", "call_of_flame"],
+    ["earths_grasp", "lightning_overload"],
+    ["call_of_flame", "reverberation"],
+    ["lightning_overload", "reverberation"], ["lightning_overload", "call_of_thunder"],
+    ["reverberation", "imp_fire_totems"],
+    ["call_of_thunder", "elemental_fury"],
+    ["imp_fire_totems", "lightning_mastery"],
+    ["elemental_fury", "lightning_mastery"], ["elemental_fury", "elemental_devastation"],
+    ["lightning_mastery", "storm_reach"],
+    ["elemental_devastation", "elemental_mastery"], ["storm_reach", "elemental_mastery"]
+  ],
+  1: [
+    ["hub", "enh_thundering_strikes"], ["hub", "enh_earthen_bulwark"],
+    ["enh_thundering_strikes", "enh_resonant_shocks"], ["enh_thundering_strikes", "enh_earthen_bulwark"],
+    ["enh_earthen_bulwark", "enh_shattering_elements"],
+    ["enh_resonant_shocks", "rockbiter_initiation"],
+    ["enh_shattering_elements", "enh_windfury_weapon"],
+    ["rockbiter_initiation", "enh_windfury_weapon"], ["rockbiter_initiation", "enh_flametongue_weapon"],
+    ["enh_windfury_weapon", "enh_frostbrand_weapon"],
+    ["enh_flametongue_weapon", "enh_unleashed_weapons"],
+    ["enh_frostbrand_weapon", "enh_ancestral_fortitude"],
+    ["enh_unleashed_weapons", "enh_ancestral_fortitude"], ["enh_unleashed_weapons", "enh_flurry"],
+    ["enh_ancestral_fortitude", "enh_sweeping_storm"],
+    ["enh_flurry", "enh_stormbound_echoes"], ["enh_sweeping_storm", "enh_stormbound_echoes"]
+  ],
+  2: [
+    ["hub", "imp_healing_wave"], ["hub", "tidal_focus"],
+    ["imp_healing_wave", "totemic_focus"], ["imp_healing_wave", "tidal_focus"],
+    ["tidal_focus", "natures_guidance"],
+    ["totemic_focus", "twin_totems"],
+    ["natures_guidance", "restorative_totems"],
+    ["twin_totems", "restorative_totems"], ["twin_totems", "healing_way"],
+    ["restorative_totems", "tidal_mastery"],
+    ["healing_way", "reincarnation"],
+    ["tidal_mastery", "purification"],
+    ["reincarnation", "purification"], ["reincarnation", "ancestral_healing"],
+    ["purification", "totemic_mastery"],
+    ["ancestral_healing", "totemic_call"], ["totemic_mastery", "totemic_call"]
+  ]
+};
+
+// All 39 Shaman talents with real WoW 3.3.5a icon filenames + latest MD wording
 const TALENTS = [
-  // === ELEMENTAL (tree 0) ===
-  { key: "convection", tree: 0, row: 0, col: 1, ranks: 5, icon: "clock", name: "Convection", change: null,
-    desc: r => `Your cooldowns recover ${(r * 1.5).toFixed(1).replace(/\.0$/,'')}% faster.` },
-  { key: "concussion", tree: 0, row: 0, col: 2, ranks: 5, icon: "flame", name: "Concussion", change: null,
+  // === ELEMENTAL (0) ===
+  { key: "convection", tree: 0, row: 0, col: 1, ranks: 5, icon: "Spell_Nature_WispSplode", name: "Convection", change: null,
+    desc: r => `Your cooldowns recover ${(r * 1.5).toFixed(r % 2 === 0 ? 0 : 1)}% faster.` },
+  { key: "concussion", tree: 0, row: 0, col: 2, ranks: 5, icon: "Spell_Fire_Fireball", name: "Concussion", change: null,
     desc: r => `Increases all damage by ${r * 2}%.` },
-  { key: "earths_grasp", tree: 0, row: 1, col: 0, ranks: 5, icon: "shield", name: "Elemental Warding", change: "tweak",
-    note: "Changed: 3 → 5 ranks (2/4/6/8/10% DR).",
+  { key: "earths_grasp", tree: 0, row: 1, col: 0, ranks: 5, icon: "Spell_Nature_StoneClawTotem", name: "Elemental Warding", change: "tweak",
+    note: "Changed: 3 → 5 ranks (up to 10% DR).",
     desc: r => `Reduces all damage taken by ${r * 2}%.` },
-  { key: "call_of_flame", tree: 0, row: 1, col: 2, ranks: 3, icon: "flame", name: "Call of Flame", change: null,
+  { key: "call_of_flame", tree: 0, row: 1, col: 2, ranks: 3, icon: "Spell_Fire_Immolation", name: "Call of Flame", change: null,
     desc: r => `Fire Nova, Searing Totem, Magma Totem, Flame Shock, Lava Burst and Lava Lash deal ${r * 10}% more damage.` },
-  { key: "lightning_overload", tree: 0, row: 2, col: 1, ranks: 1, icon: "bolt", name: "Elemental Overload", milestone: true, change: "rework",
+  { key: "lightning_overload", tree: 0, row: 2, col: 1, ranks: 1, milestone: true, icon: "spell_nature_lightningoverload", name: "Elemental Overload", change: "rework",
     note: "Reworked from Lightning Overload.",
     desc: () => `Milestone. You, your totems, and your pets gain 30% Echo Chance.` },
-  { key: "reverberation", tree: 0, row: 2, col: 2, ranks: 3, icon: "clock", name: "Reverberation", change: "tweak",
+  { key: "reverberation", tree: 0, row: 2, col: 2, ranks: 3, icon: "Spell_Frost_FrostWard", name: "Reverberation", change: "tweak",
     note: "Changed: 5 → 3 ranks, added +dmg vs Shocked.",
-    desc: r => `Your shock cooldowns recover ${[7,14,20][r-1]}% faster. You deal ${r * 5}% increased damage to targets affected by a Shock spell.` },
-  { key: "call_of_thunder", tree: 0, row: 3, col: 0, ranks: 5, icon: "star", name: "Call of Thunder", change: "tweak",
+    desc: r => `Your shock cooldowns recover ${[7,14,20][r-1]}% faster. You deal ${r * 5}% increased damage to targets affected by a Shock spell (Earth, Flame, or Frost Shock).` },
+  { key: "call_of_thunder", tree: 0, row: 3, col: 0, ranks: 5, icon: "Spell_Nature_Lightning", name: "Call of Thunder", change: "tweak",
     note: "Changed: 7.5% → 5% max crit.",
     desc: r => `Increases your critical strike chance by ${r}%.` },
-  { key: "imp_fire_totems", tree: 0, row: 3, col: 2, ranks: 2, icon: "flame", name: "Lava Flows", change: "rework",
+  { key: "imp_fire_totems", tree: 0, row: 3, col: 2, ranks: 2, icon: "Spell_Fire_Volcano", name: "Lava Flows", change: "rework",
     note: "Reworked from Improved Fire Totems; prereq removed.",
     desc: r => `Searing and Magma Totem cooldowns are 20% shorter. Lava Burst and Lava Lash cooldowns are reduced by ${(r * 0.1).toFixed(1)}s each time Flame Shock deals direct or periodic damage (at most 2 times per second).` },
-  { key: "elemental_fury", tree: 0, row: 4, col: 1, ranks: 1, icon: "chain", name: "Elemental Mastery", milestone: true, change: "replace",
-    note: "Replaced Elemental Fury (moved from R6; CL no-falloff baked into base).",
+  { key: "elemental_fury", tree: 0, row: 4, col: 1, ranks: 1, milestone: true, icon: "Spell_Nature_WispHeal", name: "Elemental Mastery", change: "replace",
+    note: "Replaced Elemental Fury; moved from R6 (CL no-falloff baked into base).",
     desc: () => `Milestone. Start every run with Chain Lightning. Chain Lightning casts itself once every 3 sec.` },
-  { key: "lightning_mastery", tree: 0, row: 4, col: 2, ranks: 5, icon: "bolt", name: "Lightning Mastery", change: null,
+  { key: "lightning_mastery", tree: 0, row: 4, col: 2, ranks: 5, icon: "Spell_Lightning_LightningBolt01", name: "Lightning Mastery", change: null,
     desc: r => `Nature spells deal ${r * 7}% more damage.` },
-  { key: "storm_reach", tree: 0, row: 5, col: 0, ranks: 2, icon: "chain", name: "Storm Reach", change: "tweak",
+  { key: "storm_reach", tree: 0, row: 5, col: 2, ranks: 2, icon: "Spell_Nature_StormReach", name: "Storm Reach", change: "tweak",
     note: "Added +1/2 targets to Lightning Bolt & Earth Shock.",
     desc: r => `Chain Lightning reaches ${r * 20}% farther. Lightning Bolt and Earth Shock hit ${r} additional target${r === 1 ? '' : 's'}.` },
-  { key: "elemental_devastation", tree: 0, row: 5, col: 2, ranks: 3, req: "elemental_fury", icon: "star", name: "Elemental Devastation", change: null,
+  { key: "elemental_devastation", tree: 0, row: 5, col: 0, ranks: 3, req: "elemental_fury", icon: "Spell_Fire_ElementalDevastation", name: "Elemental Devastation", change: null,
     desc: r => `Increases your critical strike damage by ${r * 10}%.` },
-  { key: "elemental_mastery", tree: 0, row: 6, col: 1, ranks: 1, icon: "bolt", name: "Fulmination", capstone: true, change: "replace",
+  { key: "elemental_mastery", tree: 0, row: 6, col: 1, ranks: 1, capstone: true, icon: "spell_shaman_thunderstorm", name: "Fulmination", change: "replace",
     note: "New Capstone (replaces Elemental Mastery).",
     desc: () => `Capstone. Lightning Shield deals 200% increased damage. Upon reaching maximum stacks, your next Lightning Bolt or Earth Shock applies Lightning Shield's damage to each target hit and resets Lightning Shield stacks to 1. Lightning Shield stacks no longer reset on being hit.` },
 
-  // === ENHANCEMENT (tree 1) ===
-  { key: "enh_thundering_strikes", tree: 1, row: 0, col: 1, ranks: 5, icon: "shield", name: "Improved Shields", change: "rework",
+  // === ENHANCEMENT (1) ===
+  { key: "enh_thundering_strikes", tree: 1, row: 0, col: 1, ranks: 5, icon: "Ability_ThunderBolt", name: "Improved Shields", change: "rework",
     note: "Reworked from Thundering Strikes.",
-    desc: r => `Lightning Shield has ${r * 2} additional maximum stacks. Earth Shield reduces damage taken by ${r * 2}%.` },
-  { key: "enh_earthen_bulwark", tree: 1, row: 0, col: 2, ranks: 5, icon: "earth", name: "Earthen Bulwark", change: "rework",
+    desc: r => `Lightning Shield gains ${r * 2} additional maximum stacks. Earth Shield reduces damage taken by ${r * 2}%.` },
+  { key: "enh_earthen_bulwark", tree: 1, row: 0, col: 2, ranks: 5, icon: "Spell_Nature_StoneSkinTotem", name: "Earthen Bulwark", change: "rework",
     note: "Changed from close-range DR to max health.",
     desc: r => `Increases your maximum health by ${r * 3}%.` },
-  { key: "enh_resonant_shocks", tree: 1, row: 1, col: 0, ranks: 5, icon: "star", name: "Elemental Favor", change: "rework",
+  { key: "enh_resonant_shocks", tree: 1, row: 1, col: 0, ranks: 5, icon: "spell_shaman_blessingofeternals", name: "Elemental Favor", change: "rework",
     note: "Reworked from Resonant Shocks (3 → 5 ranks).",
     desc: r => `Increases your luck by ${r * 5}%.` },
-  { key: "enh_shattering_elements", tree: 1, row: 1, col: 2, ranks: 3, icon: "eye", name: "Elemental Reach", change: "rework",
+  { key: "enh_shattering_elements", tree: 1, row: 1, col: 2, ranks: 3, icon: "Spell_Frost_FrostShock", name: "Elemental Reach", change: "rework",
     note: "Reworked from Shattering Elements.",
-    desc: r => `Increases melee ability range by ${r * 3} yds. Increases the range of your other spells and totems by ${[7,14,20][r-1]}%.` },
-  { key: "rockbiter_initiation", tree: 1, row: 2, col: 1, ranks: 1, icon: "wind", name: "Windfury Weapon", milestone: true, change: "replace",
+    desc: r => `Increases melee ability range by ${r * 3} yds. Increases the range of all other spells and totems by ${[7,14,20][r-1]}%.` },
+  { key: "rockbiter_initiation", tree: 1, row: 2, col: 1, ranks: 1, milestone: true, icon: "Spell_Nature_Cyclone", name: "Windfury Weapon", change: "replace",
     note: "Replaced Rockbiter Initiation; moved Windfury here + added Lava Lash.",
-    desc: () => `Milestone. Start each run with Rockbiter Weapon. Rockbiter, Lava Lash, and Stormstrike have a 25% chance to strike 2 additional times (This effect can chain off itself).` },
-  { key: "enh_windfury_weapon", tree: 1, row: 2, col: 2, ranks: 3, icon: "skull", name: "Elemental Fury", change: "rework",
+    desc: () => `Milestone. Start every run with Rockbiter Weapon. Rockbiter, Lava Lash, and Stormstrike have a 25% chance to strike 2 additional times (This effect can chain off itself).` },
+  { key: "enh_windfury_weapon", tree: 1, row: 2, col: 2, ranks: 3, icon: "ability_hunter_swiftstrike", name: "Elemental Fury", change: "rework",
     note: "Reworked from Windfury Weapon.",
-    desc: r => `You deal ${[3.3,6.7,10][r-1]}% increased damage to elites and bosses.` },
-  { key: "enh_flametongue_weapon", tree: 1, row: 3, col: 0, ranks: 3, icon: "flame", name: "Flametongue Weapon", change: "rework",
+    desc: r => `You deal ${[3.3,6.7,10][r-1]}% more damage to elites and bosses.` },
+  { key: "enh_flametongue_weapon", tree: 1, row: 3, col: 0, ranks: 3, icon: "Spell_Fire_FlameTounge", name: "Flametongue Weapon", change: "rework",
     note: "Added Lava Lash Flame Shock spread & enemy-origin Fire Nova.",
-    desc: r => `Each Lava Lash on a target afflicted by Flame Shock spreads Flame Shock to ${r} nearby target${r===1?'':'s'} (15 yd). Every 4th Rockbiter casts a free Fire Nova on each Flame Shocked target for +${[33,66,100][r-1]}% increased damage.` },
-  { key: "enh_frostbrand_weapon", tree: 1, row: 3, col: 2, ranks: 5, icon: "wolf", name: "Ancestral Swiftness", change: "rework",
+    desc: r => `Each Lava Lash on a Flame Shocked target spreads Flame Shock to ${r} nearby target${r === 1 ? '' : 's'} (15 yd range). Every 4th Rockbiter Weapon casts a free Fire Nova on each target afflicted by Flame Shock for +${[33,66,100][r-1]}% increased damage.` },
+  { key: "enh_frostbrand_weapon", tree: 1, row: 3, col: 2, ranks: 5, icon: "spell_nature_spiritwolf", name: "Ancestral Swiftness", change: "rework",
     note: "Reworked from Frostbrand Weapon; prereq removed, 3 → 5 ranks.",
-    desc: r => `Gain ${r}% movement speed. Doubled while at least one Spirit Wolf is active.` },
-  { key: "enh_unleashed_weapons", tree: 1, row: 4, col: 1, ranks: 1, icon: "axe", name: "Maelstrom Weapons", milestone: true, change: "rework",
-    note: "Changed to every 10th melee cast with spell-specific free casts.",
+    desc: r => `Gain ${r}% movement speed, doubled while at least one Spirit Wolf is active.` },
+  { key: "enh_unleashed_weapons", tree: 1, row: 4, col: 1, ranks: 1, milestone: true, icon: "spell_shaman_maelstromweapon", name: "Maelstrom Weapons", change: "rework",
+    note: "Renamed from Unleashed Weapons; 10th-cast spell swap.",
     desc: () => `Milestone. Every 10th melee cast empowers your next melee ability to cast a free spell at 50% effectiveness: Lava Lash → Lava Burst, Stormstrike → Chain Lightning, Rockbiter → Healing Wave.` },
-  { key: "enh_ancestral_fortitude", tree: 1, row: 4, col: 2, ranks: 3, icon: "frost", name: "Frostbrand Weapon", change: "replace",
+  { key: "enh_ancestral_fortitude", tree: 1, row: 4, col: 2, ranks: 3, icon: "spell_fire_bluecano", name: "Frostbrand Weapon", change: "replace",
     note: "Moved Frostbrand here; added Frost Shock root.",
     desc: r => `Frost Shock has a 100% chance to root each target hit for ${(r * 0.4).toFixed(1)}s. Stormstrike has a ${r * 10}% chance to cast Frost Shock on up to 3 enemies.` },
-  { key: "enh_flurry", tree: 1, row: 5, col: 0, ranks: 3, req: "enh_unleashed_weapons", icon: "wind", name: "Flurry", change: "tweak",
+  { key: "enh_flurry", tree: 1, row: 5, col: 0, ranks: 3, req: "enh_unleashed_weapons", icon: "Ability_GhoulFrenzy", name: "Flurry", change: "tweak",
     note: "24% → 30%, added Lava Lash, now requires Maelstrom Weapons.",
     desc: r => `Melee critical strikes make Rockbiter, Stormstrike, and Lava Lash cooldowns recover ${r * 10}% faster for 4 sec.` },
-  { key: "enh_sweeping_storm", tree: 1, row: 5, col: 2, ranks: 5, icon: "heart", name: "Ancestral Fortitude", change: "replace",
+  { key: "enh_sweeping_storm", tree: 1, row: 5, col: 2, ranks: 5, icon: "spell_nature_focusedmind", name: "Ancestral Fortitude", change: "replace",
     note: "Replaced Sweeping Storm; prereq removed, 3 → 5 ranks.",
-    desc: r => `You can overheal from all sources for ${r * 2}% of your maximum health. Doubled while under Shamanistic Rage.` },
-  { key: "enh_stormbound_echoes", tree: 1, row: 6, col: 1, ranks: 1, icon: "wolf", name: "Stormbound Echoes", capstone: true, change: "rework",
-    note: "Added Spirit Wolf Chain Lightning proc on Stormstrike.",
-    desc: () => `Capstone. All Enhancement Shaman procs have a 20% chance to trigger an additional time. Stormstrike causes your Spirit Wolves to each cast a free Chain Lightning at 20% effectiveness.` },
+    desc: r => `Overheal from all sources up to ${r * 2}% of your max health, doubled while under Shamanistic Rage.` },
+  { key: "enh_stormbound_echoes", tree: 1, row: 6, col: 1, ranks: 1, capstone: true, icon: "Spell_Nature_CallStorm", name: "Stormbound Echoes", change: "rework",
+    note: "Reworked capstone with Spirit Wolf Chain Lightning proc.",
+    desc: () => `Capstone. All Enhancement Shaman procs have a 20% chance to trigger an additional time. Stormstrike causes your active Spirit Wolves to each cast a free Chain Lightning at 20% effectiveness.` },
 
-  // === RESTORATION (tree 2) ===
-  { key: "imp_healing_wave", tree: 2, row: 0, col: 1, ranks: 5, icon: "wave", name: "Ancestral Harmony", change: "rework",
+  // === RESTORATION (2) ===
+  { key: "imp_healing_wave", tree: 2, row: 0, col: 1, ranks: 5, icon: "Spell_Nature_MagicImmunity", name: "Ancestral Harmony", change: "rework",
     note: "Reworked from Improved Healing Wave.",
     desc: r => `Increases all healing done and taken by ${r * 2}%.` },
-  { key: "tidal_focus", tree: 2, row: 0, col: 2, ranks: 5, icon: "clock", name: "Tidal Focus", change: "rework",
-    note: "Reworked from flat HP regen.",
-    desc: r => `Your periodic damage ticks ${r * 4}% faster. Your pets and totems attack ${r * 4}% faster.` },
-  { key: "totemic_focus", tree: 2, row: 1, col: 0, ranks: 5, icon: "totem", name: "Totemic Focus", change: null,
+  { key: "tidal_focus", tree: 2, row: 0, col: 2, ranks: 5, icon: "Spell_Frost_ManaRecharge", name: "Tidal Focus", change: "rework",
+    note: "Reworked to DoT tick haste & pet/totem attack speed.",
+    desc: r => `Periodic damage ticks ${r * 4}% faster. Pets and totems attack ${r * 4}% faster.` },
+  { key: "totemic_focus", tree: 2, row: 1, col: 0, ranks: 5, icon: "Spell_Nature_MoonGlow", name: "Totemic Focus", change: null,
     desc: r => `Your totems' cooldowns are ${r * 3}% shorter.` },
-  { key: "natures_guidance", tree: 2, row: 1, col: 2, ranks: 5, icon: "star", name: "Nature's Guidance", change: "tweak",
-    note: "Changed: 3 → 5 ranks (1/2/3/4/5% crit).",
+  { key: "natures_guidance", tree: 2, row: 1, col: 2, ranks: 5, icon: "Spell_Frost_Stun", name: "Nature's Guidance", change: "tweak",
+    note: "Changed: 3 → 5 ranks.",
     desc: r => `Increases your critical strike chance by ${r}%.` },
-  { key: "twin_totems", tree: 2, row: 2, col: 1, ranks: 1, icon: "totem", name: "Call of the Elements", milestone: true, change: null,
+  { key: "twin_totems", tree: 2, row: 2, col: 1, ranks: 1, milestone: true, icon: "Spell_Totem_WardOfDraining", name: "Call of the Elements", change: null,
     desc: () => `Milestone. You start every run with Searing Totem. Placing Searing Totem also places Magma Totem beside it, and vice versa.` },
-  { key: "restorative_totems", tree: 2, row: 2, col: 2, ranks: 3, icon: "totem", name: "Restorative Totems", change: null,
+  { key: "restorative_totems", tree: 2, row: 2, col: 2, ranks: 3, icon: "Spell_Nature_ManaRegenTotem", name: "Restorative Totems", change: null,
     desc: r => `Your totems deal ${r * 6}% more damage.` },
-  { key: "tidal_mastery", tree: 2, row: 3, col: 0, ranks: 5, icon: "wave", name: "Tidal Mastery", change: null,
+  { key: "tidal_mastery", tree: 2, row: 3, col: 2, ranks: 5, icon: "Spell_Nature_Tranquility", name: "Tidal Mastery", change: null,
     desc: r => `Increases all damage by ${r * 2}%.` },
-  { key: "healing_way", tree: 2, row: 3, col: 2, ranks: 5, icon: "leaf", name: "Earthliving Weapon", change: "rework",
-    note: "Reworked from Healing Way; prereq removed, 3 → 5 ranks.",
-    desc: r => `Your direct healing spells heal for an extra ${r * 4}% of the initial heal over 5s and reduce damage taken by ${r * 2}%.` },
-  { key: "reincarnation", tree: 2, row: 4, col: 1, ranks: 1, icon: "heart", name: "Reincarnation", milestone: true, change: null,
+  { key: "healing_way", tree: 2, row: 3, col: 0, ranks: 5, icon: "Spell_Nature_HealingWay", name: "Earthliving Weapon", change: "rework",
+    note: "Reworked from Healing Way; prereq removed.",
+    desc: r => `Direct healing spells heal for an extra ${r * 4}% of the initial heal over 5s and reduce damage taken by ${r * 2}%.` },
+  { key: "reincarnation", tree: 2, row: 4, col: 1, ranks: 1, milestone: true, icon: "Spell_Nature_Reincarnation", name: "Reincarnation", change: null,
     desc: () => `Milestone. A blow that would kill you leaves you at 50% health instead, once every 2 min.` },
-  { key: "purification", tree: 2, row: 4, col: 2, ranks: 5, icon: "shield", name: "Purification", change: null,
+  { key: "purification", tree: 2, row: 4, col: 2, ranks: 5, icon: "Spell_Frost_WizardMark", name: "Purification", change: null,
     desc: r => `Increases your maximum health by ${r * 2}%.` },
-  { key: "totemic_mastery", tree: 2, row: 5, col: 0, ranks: 3, icon: "totem", name: "Totemic Mastery", change: "tweak",
-    note: "Now also boosts Earthbind Totem & Healing Stream Totem.",
-    desc: r => `Magma Totem and Earthbind Totem reach ${r * 10}% farther. Searing Totem and Healing Stream Totem hit ${r} additional target${r===1?'':'s'}.` },
-  { key: "ancestral_healing", tree: 2, row: 5, col: 2, ranks: 5, req: "reincarnation", icon: "shield", name: "Ancestral Healing", change: "tweak",
-    note: "Changed: 3 → 5 ranks (1/1.8/2.6/3.4/5% DR).",
+  { key: "totemic_mastery", tree: 2, row: 5, col: 2, ranks: 3, icon: "Spell_Nature_NullWard", name: "Totemic Mastery", change: "tweak",
+    note: "Added Earthbind & Healing Stream Totem bonuses.",
+    desc: r => `Magma Totem and Earthbind Totem reach ${r * 10}% farther. Searing Totem and Healing Stream Totem hit ${r} additional target${r === 1 ? '' : 's'}.` },
+  { key: "ancestral_healing", tree: 2, row: 5, col: 0, ranks: 5, req: "reincarnation", icon: "Spell_Nature_UndyingStrength", name: "Ancestral Healing", change: "tweak",
+    note: "Changed: 3 → 5 ranks (up to 5% DR).",
     desc: r => `Reduces all damage taken by ${[1,1.8,2.6,3.4,5][r-1]}%.` },
-  { key: "totemic_call", tree: 2, row: 6, col: 1, ranks: 1, icon: "totem", name: "Totemic Wrath", capstone: true, change: "rework",
-    note: "Reworked Capstone.",
-    desc: () => `Capstone. Your totems and pets have their attack and cast speed reduced by your cooldown reduction, and their attacks and casts benefit from your Echo chance.` }
+  { key: "totemic_call", tree: 2, row: 6, col: 1, ranks: 1, capstone: true, icon: "Spell_Fire_SealOfFire", name: "Totemic Wrath", change: "rework",
+    note: "Reworked capstone to scale totems & pets with CDR and Echo.",
+    desc: () => `Capstone. Totems and pets have their attack and cast speed reduced by your cooldown reduction, and their attacks and casts benefit from your Echo chance.` },
 ];
 
-const byKey = {};
-TALENTS.forEach(t => { byKey[t.key] = t; });
+const byKey = Object.fromEntries(TALENTS.map(t => [t.key, t]));
 
-const state = {
-  hubOpen: [false, false, false],
-  ranks: {},
-  hoverKey: null
-};
+// Loadout state stored in localStorage
+const STORAGE_KEY = "asr_shaman_rework_loadouts_v1";
+let activeSlot = 0;
+let loadouts = Array.from({ length: 5 }, (_, i) => ({
+  name: "",
+  unlocked: [false, false, false],
+  ranks: {}
+}));
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (Array.isArray(saved) && saved.length === 5) loadouts = saved;
+} catch {}
 
-function totalSpentInTree(treeId) {
-  let sum = state.hubOpen[treeId] ? 1 : 0;
-  TALENTS.forEach(t => { if (t.tree === treeId) sum += state.ranks[t.key] || 0; });
-  return sum;
+function saveLoadouts() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loadouts)); } catch {}
 }
-function totalTalentsInTree(treeId) {
-  let sum = 0;
-  TALENTS.forEach(t => { if (t.tree === treeId) sum += state.ranks[t.key] || 0; });
-  return sum;
-}
-function pointsLeft() {
-  return MAX_POINTS - (totalSpentInTree(0) + totalSpentInTree(1) + totalSpentInTree(2));
-}
-function reqPointsForRow(row) {
-  return 1 + row * 5;
-}
-function lockReason(t) {
-  if (!state.hubOpen[t.tree]) return `Click the ${TREES[t.tree].name} hexagon to open this tree (1 pt).`;
-  const spent = totalSpentInTree(t.tree);
-  const need = reqPointsForRow(t.row);
-  if (spent < need) return `Requires ${need} points in ${TREES[t.tree].name} (${spent}/${need}).`;
-  if (t.req && (state.ranks[t.req] || 0) < 1) return `Requires ${byKey[t.req].name}.`;
-  if ((state.ranks[t.key] || 0) < t.ranks && pointsLeft() <= 0) return `No talent points left.`;
-  return null;
-}
-function canRemove(t) {
-  const cur = state.ranks[t.key] || 0;
-  if (cur <= 0) return false;
-  // Block if another learned talent depends on this
-  if (cur === 1) {
-    const dep = TALENTS.find(o => o.req === t.key && (state.ranks[o.key] || 0) > 0);
-    if (dep) return false;
-  }
-  // Check row requirements of all learned talents above this row in the same tree
-  const spentAfter = totalSpentInTree(t.tree) - 1;
-  for (const o of TALENTS) {
-    if (o.tree === t.tree && o.row > t.row && (state.ranks[o.key] || 0) > 0) {
-      if (spentAfter < reqPointsForRow(o.row)) return false;
-    }
-  }
+
+const state = () => loadouts[activeSlot];
+const treeTalentPoints = tid => TALENTS.filter(t => t.tree === tid).reduce((s, t) => s + (state().ranks[t.key] || 0), 0);
+const totalSpent = () => [0,1,2].reduce((s, tid) => s + (state().unlocked[tid] ? 1 : 0) + treeTalentPoints(tid), 0);
+const remaining = () => TOTAL_POINTS - totalSpent();
+
+function canLearn(t) {
+  const cur = state().ranks[t.key] || 0;
+  if (!state().unlocked[t.tree]) return false;
+  if (cur >= t.ranks) return false;
+  if (remaining() <= 0) return false;
+  if (treeTalentPoints(t.tree) < t.row * 5) return false;
+  if (t.req && (state().ranks[t.req] || 0) < byKey[t.req].ranks) return false;
   return true;
 }
 
-function learnTalent(t) {
-  const cur = state.ranks[t.key] || 0;
-  if (cur >= t.ranks) return;
-  if (lockReason(t)) return;
-  state.ranks[t.key] = cur + 1;
-  render();
-  if (state.hoverKey === t.key) updateTooltipContent(t);
-}
-function refundTalent(t) {
-  if (!canRemove(t)) return;
-  state.ranks[t.key] = (state.ranks[t.key] || 0) - 1;
-  render();
-  if (state.hoverKey === t.key) updateTooltipContent(t);
-}
-
-function toggleHub(treeId, isRight) {
-  if (isRight) {
-    if (state.hubOpen[treeId] && totalTalentsInTree(treeId) === 0) {
-      state.hubOpen[treeId] = false;
-      render();
-    }
-  } else {
-    if (!state.hubOpen[treeId] && pointsLeft() > 0) {
-      state.hubOpen[treeId] = true;
-      render();
+function canRefund(t) {
+  const cur = state().ranks[t.key] || 0;
+  if (cur <= 0) return false;
+  // Block if a hard-req dependent has points and we'd drop below max
+  if (TALENTS.some(o => o.req === t.key && (state().ranks[o.key] || 0) > 0)) return false;
+  // Check row gate for every invested talent in the same tree
+  const tp = treeTalentPoints(t.tree) - 1;
+  for (const o of TALENTS) {
+    if (o.tree !== t.tree) continue;
+    const or = state().ranks[o.key] || 0;
+    if (or === 0) continue;
+    // Simulate removing 1 point from t
+    const simRank = o.key === t.key ? or - 1 : or;
+    if (simRank > 0 && o.row > 0) {
+      const below = TALENTS.filter(x => x.tree === t.tree && x.row < o.row)
+        .reduce((s, x) => s + ((state().ranks[x.key] || 0) - (x.key === t.key ? 1 : 0)), 0);
+      if (below < o.row * 5) return false;
     }
   }
+  return tp >= 0;
 }
 
-function drawLinks(treeId) {
-  const wrap = document.querySelector(`.web-grid[data-tree="${treeId}"]`);
-  const svg = wrap && wrap.querySelector(".links-svg");
-  if (!wrap || !svg) return;
-  const wRect = wrap.getBoundingClientRect();
-  svg.setAttribute("viewBox", `0 0 ${wRect.width} ${wRect.height}`);
-  let paths = "";
-  TALENTS.filter(t => t.tree === treeId && t.req).forEach(t => {
-    const srcEl = wrap.querySelector(`.node[data-key="${t.req}"]`);
-    const dstEl = wrap.querySelector(`.node[data-key="${t.key}"]`);
-    if (!srcEl || !dstEl) return;
-    const s = srcEl.getBoundingClientRect();
-    const d = dstEl.getBoundingClientRect();
-    const x1 = s.left + s.width / 2 - wRect.left;
-    const y1 = s.top + s.height / 2 - wRect.top;
-    const x2 = d.left + d.width / 2 - wRect.left;
-    const y2 = d.top + d.height / 2 - wRect.top;
-    const active = (state.ranks[t.req] || 0) > 0;
-    const stroke = active ? "#f7d989" : "#49546b";
-    paths += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${active ? 3 : 2}" stroke-dasharray="${active ? 'none' : '4 3'}" />`;
-  });
-  svg.innerHTML = paths;
+function nodeCenter(t) {
+  const [x, y] = POS[t.tree][`${t.row},${t.col}`];
+  return { x, y };
 }
 
 function render() {
-  document.getElementById("ptsLeft").textContent = pointsLeft();
-  document.getElementById("splitBadge").textContent =
-    `${totalSpentInTree(0)} / ${totalSpentInTree(1)} / ${totalSpentInTree(2)}`;
+  const rem = remaining();
+  const ring = document.getElementById("pointsRing");
+  ring.textContent = rem;
+  ring.classList.toggle("zero", rem === 0);
 
-  const wrap = document.getElementById("treesWrap");
-  wrap.innerHTML = TREES.map(tr => {
-    const open = state.hubOpen[tr.id];
-    const spent = totalSpentInTree(tr.id);
-    const tList = TALENTS.filter(t => t.tree === tr.id);
+  document.querySelectorAll(".slot-btn").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.slot) === activeSlot);
+  });
+  document.getElementById("loadoutName").value = state().name || "";
 
-    const nodesHtml = tList.map(t => {
-      const cur = state.ranks[t.key] || 0;
-      const reason = lockReason(t);
-      const cls = ["node"];
-      if (t.milestone) cls.push("milestone");
-      if (t.capstone) cls.push("capstone");
-      if (cur >= t.ranks) cls.push("maxed");
-      else if (cur > 0) cls.push("partial");
-      else if (!reason) cls.push("available");
-      else cls.push("locked");
+  const svg = document.getElementById("connectorSvg");
+  const layer = document.getElementById("nodesLayer");
+  svg.innerHTML = "";
+  layer.innerHTML = "";
 
-      const pip = t.change
-        ? `<span class="chg-pip chg-${t.change}">${t.change === 'replace' ? 'new' : t.change === 'rework' ? 'rwk' : 'twk'}</span>`
-        : "";
-      return `
-        <button type="button" class="${cls.join(" ")}" data-key="${t.key}"
-          style="grid-row:${t.row + 1};grid-column:${t.col + 1};"
-          aria-label="${t.name}">
-          ${pip}
-          <span class="node-icon">${ICONS[t.icon] || ICONS.bolt}</span>
-          <span class="node-rank">${cur}/${t.ranks}</span>
-          <span class="node-name-mini">${t.name}</span>
-        </button>
-      `;
-    }).join("");
+  const addLine = (x1, y1, x2, y2, active, hardReq) => {
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+    line.setAttribute("stroke", active ? "rgba(245,214,123,0.9)" : hardReq ? "rgba(255,255,255,0.68)" : "rgba(225,222,214,0.48)");
+    line.setAttribute("stroke-width", active ? "2.1" : hardReq ? "1.6" : "1.2");
+    svg.appendChild(line);
+  };
 
-    const strokeHex = open ? "#f7d989" : "#6b768c";
-    const fillHex = open ? "rgba(18,28,46,0.94)" : "rgba(18,22,30,0.88)";
+  // Subtle horizontal tier guides (0, 5, 10, 15, 20, 25, 30 pts)
+  for (let r = 0; r < ROW_Y.length; r++) {
+    const ry = ROW_Y[r];
+    const guide = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    guide.setAttribute("x1", 54); guide.setAttribute("y1", ry);
+    guide.setAttribute("x2", 1226); guide.setAttribute("y2", ry);
+    guide.setAttribute("stroke", "rgba(255,255,255,0.06)");
+    guide.setAttribute("stroke-dasharray", "4 6");
+    guide.setAttribute("stroke-width", "1");
+    svg.appendChild(guide);
 
-    return `
-      <div class="tree ${open ? '' : 'closed'}" data-tree="${tr.id}">
-        <div class="tree-bg"></div>
-        <div class="tree-content">
-          <button type="button" class="hub-btn" data-hub="${tr.id}" title="Click to open tree (1 pt), right-click to close">
-            <svg class="hex-bg" viewBox="0 0 150 48" preserveAspectRatio="none">
-              <polygon points="16,2 134,2 148,24 134,46 16,46 2,24" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2.5"/>
-            </svg>
-            <span class="hub-label">
-              <span class="hub-name">${tr.name}</span>
-              <span class="hub-pts">${open ? `${spent} pts` : 'Click to open'}</span>
-            </span>
-          </button>
-          <div class="web-grid" data-tree="${tr.id}">
-            <svg class="links-svg"></svg>
-            ${nodesHtml}
-          </div>
-        </div>
+    const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl.setAttribute("x", 34); lbl.setAttribute("y", ry + 4);
+    lbl.setAttribute("fill", "rgba(217,182,88,0.55)");
+    lbl.setAttribute("font-size", "11");
+    lbl.setAttribute("font-family", "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif");
+    lbl.setAttribute("font-weight", "700");
+    lbl.setAttribute("text-anchor", "end");
+    lbl.textContent = r === 0 ? "0" : `${r * 5}`;
+    svg.appendChild(lbl);
+  }
+
+  // Lines from Root -> Spec Hex Hubs
+  for (const sp of SPECS) {
+    addLine(ROOT_POS.x, ROOT_POS.y, sp.hub.x, sp.hub.y, state().unlocked[sp.id], true);
+  }
+
+  // Lines inside each spec tree
+  for (const sp of SPECS) {
+    for (const [a, b] of TREE_LINKS[sp.id]) {
+      const p1 = a === "hub" ? sp.hub : nodeCenter(byKey[a]);
+      const p2 = nodeCenter(byKey[b]);
+      const isActive = a === "hub"
+        ? state().unlocked[sp.id] && (state().ranks[b] || 0) > 0
+        : (state().ranks[a] || 0) > 0 && (state().ranks[b] || 0) > 0;
+      const isReq = a !== "hub" && byKey[b].req === a;
+      addLine(p1.x, p1.y, p2.x, p2.y, isActive, isReq);
+    }
+  }
+
+  // Root Shaman Crest Node
+  const root = document.createElement("div");
+  root.className = "root-node";
+  root.style.left = `${ROOT_POS.x}px`;
+  root.style.top = `${ROOT_POS.y}px`;
+  root.innerHTML = `<img src="${iconUrl('classicon_shaman')}" alt="Shaman" onerror="this.style.display='none';this.parentNode.innerHTML='<div style=&quot;display:grid;place-items:center;height:100%;color:#f5d67b;font-weight:800;font-size:20px;&quot;>SH</div>'" />`;
+  layer.appendChild(root);
+
+  // Spec Hex Hubs + Labels
+  for (const sp of SPECS) {
+    const unlocked = state().unlocked[sp.id];
+    const tp = treeTalentPoints(sp.id);
+
+    const lbl = document.createElement("div");
+    lbl.className = "hex-label" + (unlocked ? " unlocked" : "");
+    lbl.style.left = `${sp.label.x}px`;
+    lbl.style.top = `${sp.label.y}px`;
+    lbl.innerHTML = `${sp.name}<span class="spec-pts">${tp}</span>`;
+    layer.appendChild(lbl);
+
+    const hex = document.createElement("div");
+    hex.className = "hex-hub " + (unlocked ? "unlocked" : (rem > 0 ? "available" : "locked"));
+    hex.style.left = `${sp.hub.x}px`;
+    hex.style.top = `${sp.hub.y}px`;
+    hex.innerHTML = `
+      <div class="hex-outer"></div>
+      <div class="hex-inner">
+        <img src="${iconUrl(sp.icon)}" alt="${sp.name}" onerror="this.style.display='none'" />
+      </div>`;
+    hex.addEventListener("click", () => {
+      if (!state().unlocked[sp.id]) {
+        if (remaining() > 0) {
+          state().unlocked[sp.id] = true;
+          saveLoadouts(); render();
+        }
+      }
+    });
+    hex.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      if (state().unlocked[sp.id] && treeTalentPoints(sp.id) === 0) {
+        state().unlocked[sp.id] = false;
+        saveLoadouts(); render();
+      }
+    });
+    hex.addEventListener("mousemove", e => showSpecTooltip(e, sp));
+    hex.addEventListener("mouseleave", hideTooltip);
+    layer.appendChild(hex);
+  }
+
+  // Talent Nodes
+  for (const t of TALENTS) {
+    const { x, y } = nodeCenter(t);
+    const cur = state().ranks[t.key] || 0;
+    const isMax = cur >= t.ranks;
+    const isAv = canLearn(t);
+
+    const cls = ["t-node"];
+    if (t.milestone) cls.push("milestone");
+    if (t.capstone) cls.push("capstone");
+    if (isMax) cls.push("maxed");
+    else if (cur > 0) cls.push("invested");
+    else if (isAv) cls.push("available");
+    else cls.push("locked");
+
+    const el = document.createElement("div");
+    el.className = cls.join(" ");
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    if (t.change) el.dataset.change = t.change;
+
+    const showRankText = t.ranks > 1 || cur > 0;
+    const initials = t.name.split(/\s+/).slice(0,2).map(w => w[0]).join("");
+    el.innerHTML = `
+      <div class="t-frame">
+        <img src="${iconUrl(t.icon)}" alt="${t.name}" onerror="this.style.display='none';this.parentNode.innerHTML='<div class=&quot;svg-fb&quot;>${initials}</div>'" />
       </div>
+      ${t.change ? `<div class="change-pip ${t.change}"></div>` : ""}
+      ${showRankText && t.ranks > 1 ? `<div class="t-rank">${cur}/${t.ranks}</div>` : ""}
     `;
-  }).join("");
 
-  requestAnimationFrame(() => TREES.forEach(tr => drawLinks(tr.id)));
+    el.addEventListener("click", () => {
+      if (canLearn(t)) {
+        state().ranks[t.key] = (state().ranks[t.key] || 0) + 1;
+        saveLoadouts(); render();
+      }
+    });
+    el.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      if (canRefund(t)) {
+        state().ranks[t.key] = Math.max(0, (state().ranks[t.key] || 0) - 1);
+        saveLoadouts(); render();
+      }
+    });
+    el.addEventListener("mousemove", e => showTooltip(e, t));
+    el.addEventListener("mouseleave", hideTooltip);
+    layer.appendChild(el);
+  }
 }
 
 const tt = document.getElementById("tooltip");
-function updateTooltipContent(t) {
-  const cur = state.ranks[t.key] || 0;
-  const reason = cur < t.ranks ? lockReason(t) : null;
-  const treeName = TREES[t.tree].name;
-  const shownRank = cur > 0 ? cur : 1;
-  const nextHtml = cur > 0 && cur < t.ranks
-    ? `<div class="tt-next-lbl">Next rank (${cur + 1}/${t.ranks}):</div><div class="tt-next">${t.desc(cur + 1)}</div>`
-    : "";
-  const lockHtml = reason ? `<div class="tt-lock">${reason}</div>` : "";
-  const chgHtml = t.note ? `<div class="tt-change">★ ${t.note}</div>` : "";
-  tt.innerHTML = `
-    <div class="tt-head">
-      <span class="tt-title">${t.name}</span>
-      <span class="tt-rank">Rank ${cur}/${t.ranks}</span>
-    </div>
-    <div class="tt-sub">${treeName} · Row ${t.row + 1}${t.milestone ? ' · Milestone' : ''}${t.capstone ? ' · Capstone' : ''}</div>
-    <div class="tt-body">${t.desc(shownRank)}</div>
-    ${nextHtml}
-    ${chgHtml}
-    ${lockHtml}
-  `;
-}
-
-function positionTooltip(ev) {
-  const pad = 14;
-  let x = ev.clientX + 16;
-  let y = ev.clientY + 14;
+function positionTooltip(e) {
+  const pad = 16;
+  let left = e.clientX + pad;
+  let top = e.clientY + pad;
   const r = tt.getBoundingClientRect();
-  if (x + r.width + pad > window.innerWidth) x = ev.clientX - r.width - 14;
-  if (y + r.height + pad > window.innerHeight) y = window.innerHeight - r.height - pad;
-  if (x < pad) x = pad;
-  if (y < pad) y = pad;
-  tt.style.left = x + "px";
-  tt.style.top = y + "px";
+  if (left + r.width > window.innerWidth - 10) left = e.clientX - r.width - pad;
+  if (top + r.height > window.innerHeight - 10) top = window.innerHeight - r.height - 10;
+  if (left < 10) left = 10;
+  if (top < 10) top = 10;
+  tt.style.left = `${left}px`;
+  tt.style.top = `${top}px`;
 }
 
-const wrapEl = document.getElementById("treesWrap");
-wrapEl.addEventListener("click", ev => {
-  const hub = ev.target.closest("[data-hub]");
-  if (hub) { toggleHub(Number(hub.dataset.hub), false); return; }
-  const node = ev.target.closest(".node");
-  if (node) learnTalent(byKey[node.dataset.key]);
-});
-wrapEl.addEventListener("contextmenu", ev => {
-  const hub = ev.target.closest("[data-hub]");
-  if (hub) { ev.preventDefault(); toggleHub(Number(hub.dataset.hub), true); return; }
-  const node = ev.target.closest(".node");
-  if (node) { ev.preventDefault(); refundTalent(byKey[node.dataset.key]); }
-});
-wrapEl.addEventListener("mousemove", ev => {
-  const node = ev.target.closest(".node");
-  if (!node) { state.hoverKey = null; tt.style.display = "none"; return; }
-  const t = byKey[node.dataset.key];
-  if (state.hoverKey !== t.key) {
-    state.hoverKey = t.key;
-    updateTooltipContent(t);
-  }
+function showSpecTooltip(e, sp) {
+  const unlocked = state().unlocked[sp.id];
+  tt.innerHTML = `
+    <div class="tt-title">${sp.name}</div>
+    <div class="tt-meta"><span>Spec Hub</span><span>${unlocked ? "Unlocked" : "1 pt to open"}</span></div>
+    <div class="tt-desc">${unlocked ? `Points invested in ${sp.name}: ${treeTalentPoints(sp.id)}.` : `Spend 1 point to unlock the ${sp.name} talent tree.`}</div>
+    <div class="tt-hint">${unlocked ? "Right-click (when empty) to lock and refund." : "Left-click to unlock."}</div>
+  `;
   tt.style.display = "block";
-  positionTooltip(ev);
-});
-wrapEl.addEventListener("mouseleave", () => {
-  state.hoverKey = null;
-  tt.style.display = "none";
-});
+  positionTooltip(e);
+}
 
-document.getElementById("btnReset").addEventListener("click", () => {
-  state.hubOpen = [false, false, false];
-  state.ranks = {};
+function showTooltip(e, t) {
+  const cur = state().ranks[t.key] || 0;
+  const specName = SPECS[t.tree].name;
+  const reqs = [];
+  if (!state().unlocked[t.tree]) reqs.push(`Unlock ${specName} first (1 pt)`);
+  const tp = treeTalentPoints(t.tree);
+  if (t.row > 0 && tp < t.row * 5) reqs.push(`Requires ${t.row * 5} points in ${specName} (${tp}/${t.row * 5})`);
+  if (t.req && (state().ranks[t.req] || 0) < byKey[t.req].ranks) reqs.push(`Requires ${byKey[t.req].ranks} points in ${byKey[t.req].name}`);
+
+  let html = `
+    <div class="tt-title">${t.name}</div>
+    <div class="tt-meta"><span>${t.capstone ? "Capstone" : t.milestone ? "Milestone" : specName}</span><span>Rank ${cur}/${t.ranks}</span></div>
+    <div class="tt-desc">${t.desc(Math.max(1, cur))}</div>
+  `;
+  if (cur > 0 && cur < t.ranks) {
+    html += `<div class="tt-next-label">Next rank:</div><div class="tt-next">${t.desc(cur + 1)}</div>`;
+  }
+  if (reqs.length) {
+    html += reqs.map(r => `<div class="tt-req">${r}</div>`).join("");
+  }
+  if (t.note) {
+    html += `<div class="tt-note">Rework note: ${t.note}</div>`;
+  }
+  html += `<div class="tt-hint">Left-click to learn · Right-click to refund</div>`;
+  tt.innerHTML = html;
+  tt.style.display = "block";
+  positionTooltip(e);
+}
+function hideTooltip() { tt.style.display = "none"; }
+
+// Controls
+document.querySelectorAll(".slot-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeSlot = Number(btn.dataset.slot);
+    render();
+  });
+});
+document.getElementById("loadoutName").addEventListener("input", e => {
+  state().name = e.target.value;
+  saveLoadouts();
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state().unlocked = [false, false, false];
+  state().ranks = {};
+  saveLoadouts();
   render();
 });
-
-document.getElementById("btnToggleChanges").addEventListener("click", ev => {
-  const on = document.body.classList.toggle("show-changes");
-  ev.currentTarget.classList.toggle("active", on);
+document.getElementById("toggleChangesBtn").addEventListener("click", e => {
+  document.body.classList.toggle("show-changes");
+  e.currentTarget.classList.toggle("active", document.body.classList.contains("show-changes"));
 });
 
-window.addEventListener("resize", () => TREES.forEach(tr => drawLinks(tr.id)));
+// Import / Export Modal
+const modalBackdrop = document.getElementById("modalBackdrop");
+const buildCode = document.getElementById("buildCode");
+const modalMsg = document.getElementById("modalMsg");
+
+function encodeBuild() {
+  const payload = { u: state().unlocked.map(v => v ? 1 : 0), r: state().ranks, n: state().name || "" };
+  return "ASRSH1:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+}
+function decodeBuild(str) {
+  const raw = str.trim();
+  if (!raw.startsWith("ASRSH1:")) throw new Error("Invalid build prefix");
+  const obj = JSON.parse(decodeURIComponent(escape(atob(raw.slice(7)))));
+  if (!Array.isArray(obj.u) || obj.u.length !== 3 || typeof obj.r !== "object") throw new Error("Malformed build data");
+  const cleanRanks = {};
+  let spent = obj.u.filter(Boolean).length;
+  for (const t of TALENTS) {
+    const v = Math.max(0, Math.min(t.ranks, Number(obj.r[t.key] || 0)));
+    if (v > 0) {
+      cleanRanks[t.key] = v;
+      spent += v;
+    }
+  }
+  if (spent > TOTAL_POINTS) throw new Error(`Build exceeds ${TOTAL_POINTS} points`);
+  return { unlocked: obj.u.map(Boolean), ranks: cleanRanks, name: String(obj.n || "").slice(0, 32) };
+}
+
+document.getElementById("importExportBtn").addEventListener("click", () => {
+  buildCode.value = encodeBuild();
+  modalMsg.textContent = "";
+  modalBackdrop.classList.add("open");
+});
+document.getElementById("closeModalBtn").addEventListener("click", () => modalBackdrop.classList.remove("open"));
+modalBackdrop.addEventListener("click", e => { if (e.target === modalBackdrop) modalBackdrop.classList.remove("open"); });
+document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(buildCode.value);
+    modalMsg.textContent = "Copied build string to clipboard.";
+  } catch {
+    buildCode.select();
+    modalMsg.textContent = "Press Ctrl+C to copy the selected text.";
+  }
+});
+document.getElementById("applyCodeBtn").addEventListener("click", () => {
+  try {
+    const parsed = decodeBuild(buildCode.value);
+    state().unlocked = parsed.unlocked;
+    state().ranks = parsed.ranks;
+    if (parsed.name) state().name = parsed.name;
+    saveLoadouts();
+    render();
+    modalMsg.textContent = "Build imported successfully.";
+  } catch (err) {
+    modalMsg.style.color = "#ff6b72";
+    modalMsg.textContent = "Could not import: " + err.message;
+    setTimeout(() => { modalMsg.style.color = ""; }, 2200);
+  }
+});
+
+
+// === ABILITIES & LEGENDARIES DATA ===
+const ABILITY_SECTIONS = [
+  {
+    title: "New Abilities",
+    sub: "4 proposed additions to the Shaman spell pool",
+    items: [
+      { name: "Earth Shield", icon: "Spell_Nature_SkinofEarth", status: "new", badge: "NEW",
+        meta: "Nature · 15s CD · 30 yd",
+        short: "Absorbs x% of max health in damage and renews whenever ready.",
+        detail: "Absorbs the next x% of max health in damage and renews whenever ready. In co-op, shields the most wounded unshielded hero within 30 yd (self on a tie). Mirrors Priest's Power Word: Shield using existing WoW 3.3.5 Earth Shield assets." },
+      { name: "Earthbind Totem", icon: "Spell_Nature_StrengthOfEarthTotem02", status: "new", badge: "NEW",
+        meta: "Nature · 10s CD · 20 yd · Max 5",
+        short: "Drops a totem that pulses every 2s, applying a 40% slow for 3s.",
+        detail: "Drops a totem beside you that pulses every 2s, applying a 40% slow for 3s. Max 5 active totems." },
+      { name: "Healing Stream Totem", icon: "INV_Spear_04", status: "new", badge: "NEW",
+        meta: "Nature · 12s CD · 25 yd · Max 5",
+        short: "Ticks every 3s, healing the most wounded ally in range for 1% max HP.",
+        detail: "Drops a totem beside you that ticks every 3s, healing the most wounded ally in range for 1% of their max health. Max 5 active totems." },
+      { name: "Shamanistic Rage", icon: "Spell_Nature_ShamanRage", status: "new", badge: "NEW",
+        meta: "Nature · 30s CD · Self",
+        short: "Take 20% less damage and deal 10% more damage for 10s.",
+        detail: "Take 20% less damage and deal 10% more damage for 10s. Also doubles Ancestral Fortitude's overheal cap while active." },
+    ]
+  },
+  {
+    title: "Reworked & Tweaked Abilities",
+    sub: "9 updated core Shaman spells",
+    items: [
+      { name: "Lightning Shield", icon: "Spell_Nature_LightningShield", status: "rework", badge: "REWORK",
+        meta: "Nature · Self-only · 0 yd",
+        short: "Stacking buff on damage dealt (+10% LS dmg/stack, cap 20). Resets to 1 when hit.",
+        detail: "Reworked into a self-only stacking buff that gains a stack whenever you deal damage (+10% Lightning Shield damage per stack, cap 20, max 1 stack per 0.2s lowered by CDR). Resets to 1 when hit (disabled by Fulmination). Recasting while active adds 1 stack. Cannot be cast on allies." },
+      { name: "Chain Lightning", icon: "Spell_Nature_ChainLightning", status: "rework", badge: "TWEAK",
+        meta: "Nature · CD 2.4s → 3.0s · 28 yd",
+        short: "Bounce damage falloff removed and baked into the base spell.",
+        detail: "Cooldown changed from 2.4s to 3.0s. Damage falloff per bounce is removed and baked directly into the base spell." },
+      { name: "Earth Shock", icon: "Spell_Nature_EarthShock", status: "rework", badge: "TWEAK",
+        meta: "Nature · 3.0s CD · 20 yd",
+        short: "Applies 15% reduced enemy attack speed for 3s (or 10% damage-dealt fallback).",
+        detail: "Add a 15% reduced enemy attack speed debuff for 3s (or fallback: 10% reduced enemy damage dealt, matching Druid's Insect Swarm)." },
+      { name: "Searing Totem", icon: "Spell_Fire_SearingTotem", status: "rework", badge: "TWEAK",
+        meta: "Fire · 10.0s CD · 25 yd",
+        short: "Allows +targets upgrades; Lava Burst set bonus scales with target count.",
+        detail: "Allow +targets upgrades from the card pool. The Lava Burst set bonus firing from Searing Totem should also strike multiple targets scaling with the ability's target count (adjust inherited % as needed if too strong)." },
+      { name: "Lava Burst", icon: "Spell_Shaman_LavaBurst", status: "rework", badge: "TWEAK",
+        meta: "Fire · 6.0s CD · 30 yd",
+        short: "Deals +100% critical strike damage to enemies affected by Flame Shock.",
+        detail: "Deal +100% critical strike damage to enemies affected by Flame Shock." },
+      { name: "Lava Lash", icon: "Ability_Shaman_Lavalash", status: "rework", badge: "TWEAK",
+        meta: "Fire · CD 4.5s → 6.5s · Melee",
+        short: "Deals +50% damage to enemies affected by Flame Shock.",
+        detail: "Cooldown increased from 4.5s to 6.5s. Deal +50% damage to enemies affected by Flame Shock." },
+      { name: "Riptide", icon: "spell_nature_riptide", status: "rework", badge: "TWEAK",
+        meta: "Nature · CD 6.0s → 10.0s · Self",
+        short: "Adds a 10% direct heal on top of the heal-over-time.",
+        detail: "Cooldown increased from 6.0s to 10.0s. Adds a 10% direct heal on top of the heal-over-time effect." },
+      { name: "Feral Spirit", icon: "Spell_Shaman_FeralSpirit", status: "rework", badge: "REWORK",
+        meta: "Nature · CD 38s → 45s · Hard cap 5 wolves",
+        short: "Permanent wolves up to cap (no duration scaling). Recast enrages: +100% dmg for 5s.",
+        detail: "Cooldown 38.0s → 45.0s. Significantly boost wolf damage (starting goal: +300% or higher). No longer gains duration; hard cap of 5 wolves (2 base + 3 from talent). Learning Feral Spirit permanently summons wolves up to cap (resummon on level-up if snapshotting). Recasting while active enrages wolves for +100% increased damage for 5s. Open check: remove +targets from upgrade pool if it doesn't work on wolf attacks (leaving only Cooldown and Damage)." },
+      { name: "Fire Nova (Enemy Proc)", icon: "Spell_Fire_SealOfFire", status: "rework", badge: "PROC",
+        meta: "Fire · 12 yd Nova · Flametongue",
+        short: "Enemy-centered Fire Nova variant for Flametongue Weapon procs.",
+        detail: "Supports an enemy-centered Fire Nova variant originating from each Flame Shocked target for Flametongue Weapon procs." },
+    ]
+  },
+  {
+    title: "Removed Abilities",
+    sub: "1 spell removed from the Shaman pool",
+    items: [
+      { name: "Call of Flame", icon: "Spell_Fire_Immolation", status: "removed", badge: "REMOVED",
+        meta: "Removed from spell pool (talent remains)",
+        short: "Removed completely — useless ability and poor design.",
+        detail: "Call of Flame is removed completely from Shaman's spell pool. No cross-pack references exist. (Note: the Call of Flame Elemental talent stays untouched.)" },
+    ]
+  }
+];
+
+const LEGENDARY_SECTIONS = [
+  {
+    title: "Reworked & Replaced Legendaries",
+    sub: "3 existing Shaman legendaries updated",
+    items: [
+      { name: "Lava Burst", icon: "Spell_Shaman_LavaBurst", status: "rework", badge: "REWORK",
+        meta: "Replaces guaranteed crit",
+        short: "Chance to strike again for 30% damage.",
+        tags: ["Damage", "Cooldown"],
+        detail: "Lava Burst has a chance to strike again for 30% damage. Replaces guaranteed crit, which loses value when gear already provides high crit." },
+      { name: "Rockbiter Weapon", icon: "Spell_Nature_RockBiter", status: "rework", badge: "REWORK",
+        meta: "Old burn moved to Lava Lash",
+        short: "Shields you for 1% (scaling) of damage dealt, up to 30% max HP. +2 Targets.",
+        tags: ["Damage (starts at 35%)"],
+        detail: "Shields you for 1% (scaling) of damage dealt, up to 30% maximum HP. +2 Targets. Scaling: Damage, starting at 35%." },
+      { name: "Lava Lash", icon: "Ability_Shaman_Lavalash", status: "rework", badge: "REWORK",
+        meta: "Takes over old Rockbiter Legendary",
+        short: "Hits burn for 80% more damage over 6s. +4 Targets, +50% damage.",
+        tags: ["Targets +4", "Damage +50%", "Burn 80% / 6s"],
+        detail: "Hits burn for 80% more damage over 6 sec. +4 Targets, +50% damage. Takes over the old Rockbiter Legendary effect." },
+    ]
+  },
+  {
+    title: "New Proposed Legendaries",
+    sub: "6 new legendaries for reworked & added spells (all other legendaries unchanged)",
+    items: [
+      { name: "Shamanistic Rage", icon: "Spell_Nature_ShamanRage", status: "placeholder", badge: "PLACEHOLDER",
+        meta: "Default effect until a stronger concept is chosen",
+        short: "Same as default until a stronger concept is locked in.",
+        tags: ["Duration", "Cooldown", "Strength"],
+        detail: "Keep default effect until a better concept is designed. Scaling: Duration, Cooldown, Strength." },
+      { name: "Healing Stream Totem", icon: "INV_Spear_04", status: "new", badge: "NEW",
+        meta: "Totem Legendary",
+        short: "Adds an absorb shield for 10% of the amount healed (scaling up).",
+        tags: ["Duration", "Area", "Healing"],
+        detail: "Adds an absorb shield for 10% of the amount healed, scaling up. Scaling: Duration, Area, Healing." },
+      { name: "Earth Shield", icon: "Spell_Nature_SkinofEarth", status: "new", badge: "NEW",
+        meta: "Based on Power Word: Shield Legendary",
+        short: "PWS Legendary core, plus bursts for remaining absorb on recast or expiry.",
+        tags: ["Power", "Cooldown", "Shield Burst"],
+        detail: "Same core as Priest's Power Word: Shield legendary, plus it bursts for the remaining absorb amount when recast or when it expires/falls off." },
+      { name: "Lightning Shield", icon: "Spell_Nature_LightningShield", status: "new", badge: "NEW",
+        meta: "Stacking Shield Legendary",
+        short: "Adds +X max stacks and stacks 50% faster (non-scaling).",
+        tags: ["Strength (damage)"],
+        detail: "Adds +X maximum stacks and stacks 50% faster (non-scaling). Scaling: Strength (damage)." },
+      { name: "Feral Spirit", icon: "Spell_Shaman_FeralSpirit", status: "new", badge: "NEW",
+        meta: "Template: Kill Command Legendary",
+        short: "Recasting causes wolves to Howl, making enemies take x% more dmg per wolf (starts 2%).",
+        tags: ["Cooldown", "Area", "Damage"],
+        detail: "Casting Feral Spirit while your wolves are active causes them to Howl, making all enemies within X area take x% more damage per wolf (starting at 2%). Scaling: Cooldown, Area, Damage. Similar template: Azeroth Survivors' Kill Command legendary." },
+      { name: "Earthbind Totem", icon: "Spell_Nature_StrengthOfEarthTotem02", status: "new", badge: "NEW",
+        meta: "Totem CC Legendary",
+        short: "20% chance (scaling) to root for 0.1s (scaling).",
+        tags: ["Area", "Cooldown"],
+        detail: "Earthbind Totem has a 20% chance (scaling) to root enemies for 0.1s (scaling). Scaling: Area, Cooldown." },
+    ]
+  }
+];
+
+function badgeClass(s) {
+  if (s === "new") return "b-new";
+  if (s === "removed") return "b-removed";
+  if (s === "placeholder") return "b-placeholder";
+  return "b-rework";
+}
+
+function showCardTooltip(e, item, isLeg) {
+  tt.innerHTML = `
+    <div class="tt-title" style="color:${item.status === 'removed' ? '#ff8b90' : isLeg ? '#ff9922' : '#fff'}">${item.name}</div>
+    <div class="tt-meta"><span>${item.meta}</span><span>${item.badge}</span></div>
+    <div class="tt-desc" style="color:#ffd100">${item.detail}</div>
+    ${item.tags && item.tags.length ? `<div class="tt-note">Scaling: ${item.tags.join(" · ")}</div>` : ""}
+  `;
+  tt.style.display = "block";
+  positionTooltip(e);
+}
+
+function renderShowcase(containerId, sections, isLeg) {
+  const root = document.getElementById(containerId);
+  root.innerHTML = "";
+  for (const sec of sections) {
+    const head = document.createElement("div");
+    head.className = "sec-head";
+    head.innerHTML = `<h2>${sec.title}</h2><span>${sec.sub}</span>`;
+    root.appendChild(head);
+
+    const grid = document.createElement("div");
+    grid.className = "card-grid";
+    for (const item of sec.items) {
+      const card = document.createElement("div");
+      card.className = "info-card" + (isLeg ? " leg-card" : "") + (item.status === "new" ? " new-card" : "") + (item.status === "removed" ? " removed-card" : "");
+      const initials = item.name.split(/\s+/).slice(0,2).map(w => w[0]).join("");
+      const tagsHtml = item.tags ? `<div class="ic-tags">${item.tags.map(t => `<span class="ic-tag">${t}</span>`).join("")}</div>` : "";
+      card.innerHTML = `
+        <div class="ic-icon">
+          <img src="${iconUrl(item.icon)}" alt="${item.name}" onerror="this.style.display='none';this.parentNode.innerHTML='<div class=&quot;svg-fb&quot;>${initials}</div>'" />
+        </div>
+        <div class="ic-body">
+          <div class="ic-top">
+            <div class="ic-name">${item.name}</div>
+            <span class="ic-badge ${badgeClass(item.status)}">${item.badge}</span>
+          </div>
+          <div class="ic-meta">${item.meta}</div>
+          <div class="ic-desc">${item.short}</div>
+          ${tagsHtml}
+        </div>
+      `;
+      card.addEventListener("mousemove", e => showCardTooltip(e, item, isLeg));
+      card.addEventListener("mouseleave", hideTooltip);
+      grid.appendChild(card);
+    }
+    root.appendChild(grid);
+  }
+}
+
+// Functional tab switching (CLASS / ABILITIES / LEGENDARIES)
+document.querySelectorAll(".nav-tab[data-tab]").forEach(tabBtn => {
+  tabBtn.addEventListener("click", () => {
+    const target = tabBtn.dataset.tab;
+    document.querySelectorAll(".nav-tab[data-tab]").forEach(b => b.classList.toggle("active", b === tabBtn));
+    const isTalents = target === "talents";
+    document.querySelectorAll(".talent-only").forEach(el => el.classList.toggle("hidden", !isTalents));
+    document.getElementById("abilitiesPanel").classList.toggle("active", target === "abilities");
+    document.getElementById("legendariesPanel").classList.toggle("active", target === "legendaries");
+    hideTooltip();
+  });
+});
+
+renderShowcase("abilitiesContent", ABILITY_SECTIONS, false);
+renderShowcase("legendariesContent", LEGENDARY_SECTIONS, true);
 
 render();
 </script>
