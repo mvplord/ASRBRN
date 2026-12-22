@@ -83,6 +83,7 @@ This is a proposal to rework Shaman for the main game so all three specs have a 
 ### Restoration
 - **Ancestral Harmony** *(Row 0 · 5 ranks · was Improved Healing Wave)* — Increases all healing done and taken by **2 / 4 / 6 / 8 / 10%**.
 - **Tidal Focus** *(Row 0 · 5 ranks)* — Periodic damage ticks **4 / 8 / 12 / 16 / 20%** faster. Pets and totems attack **4 / 8 / 12 / 16 / 20%** faster.
+- *NEW* * **Spiritual Focus** *(Row 1 · 5 ranks · was Totemic Focus)* — Your totems' cooldowns are **3 / 6 / 9 / 12 / 15%** shorter. Your Feral Spirits summons **1 / 1 / 2 / 2 / 3** extra wolves.
 - **Nature's Guidance** *(Row 1 · 3 → 5 ranks)* — Increases critical strike chance by **1 / 2 / 3 / 4 / 5%**.
 - **Call of the Elements** *(Row 2 · 1 rank)* — Unchanged.
 - **Earthliving Weapon** *(Row 3 · 5 ranks · was Healing Way)* — Prerequisite removed. Direct healing spells heal for an extra **4 / 8 / 12 / 16 / 20%** of the initial heal over 5s and reduce damage taken by **2 / 4 / 6 / 8 / 10%**.
