@@ -1223,8 +1223,8 @@ function saveLoadouts() {
 }
 
 const state = () => loadouts[activeSlot];
-const treeTalentPoints = tid => TALENTS.filter(t => t.tree === tid).reduce((s, t) => s + (state().ranks[t.key] || 0), 0);
-const totalSpent = () => [0,1,2].reduce((s, tid) => s + (state().unlocked[tid] ? 1 : 0) + treeTalentPoints(tid), 0);
+const treeTalentPoints = tid => (state().unlocked[tid] ? 1 : 0) + TALENTS.filter(t => t.tree === tid).reduce((s, t) => s + (state().ranks[t.key] || 0), 0);
+const totalSpent = () => [0,1,2].reduce((s, tid) => s + treeTalentPoints(tid), 0);
 const remaining = () => TOTAL_POINTS - totalSpent();
 
 function canLearn(t) {
@@ -1251,7 +1251,7 @@ function canRefund(t) {
     // Simulate removing 1 point from t
     const simRank = o.key === t.key ? or - 1 : or;
     if (simRank > 0 && o.row > 0) {
-      const below = TALENTS.filter(x => x.tree === t.tree && x.row < o.row)
+      const below = (state().unlocked[t.tree] ? 1 : 0) + TALENTS.filter(x => x.tree === t.tree && x.row < o.row)
         .reduce((s, x) => s + ((state().ranks[x.key] || 0) - (x.key === t.key ? 1 : 0)), 0);
       if (below < o.row * 5) return false;
     }
@@ -1368,7 +1368,7 @@ function render() {
     });
     hex.addEventListener("contextmenu", e => {
       e.preventDefault();
-      if (state().unlocked[sp.id] && treeTalentPoints(sp.id) === 0) {
+      if (state().unlocked[sp.id] && treeTalentPoints(sp.id) === 1) {
         state().unlocked[sp.id] = false;
         saveLoadouts(); render();
       }
